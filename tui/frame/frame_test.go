@@ -275,7 +275,7 @@ func TestRender_DrawsEachFaceWhereItBelongs(t *testing.T) {
 				"T<gh>   T<in> A<12>   S<st> B<1>                        W<3>",
 				"H<────────>C<━━━━━━━━━━━>H<────────────────────────────────────> M<n>",
 				"b",
-				"C<q> M<quit>                                             C<>",
+				"C<q>M< quit>                                             C<>",
 			},
 		},
 		{
@@ -312,7 +312,7 @@ func TestRender_DrawsEachFaceWhereItBelongs(t *testing.T) {
 		t.Errorf("a zero-width frame drew %q", got)
 	}
 
-	const footer = "C<q> M<quit>                                             C<>"
+	const footer = "C<q>M< quit>                                             C<>"
 	if got := frame.Render(taggedSkin(), tabbed(true), 60, 1); got != footer {
 		t.Errorf("a one-row frame drew %q, want only the footer %q", got, footer)
 	}

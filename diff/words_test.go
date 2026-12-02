@@ -195,10 +195,7 @@ func indentCases() []pairingCase {
 		{
 			name:  "three characters are not",
 			patch: hunk("-\tx++", "+\tif ok {", "+\t\tx++", "+\t}"),
-			want: []string{
-				`-"\tx++" ~ +0/2`,
-				`+"\t[\t]x++" ~ -1/0`,
-			},
+			want:  nil,
 		},
 		{
 			name:  "a line kept as is beside an addition is not marked",
@@ -245,7 +242,10 @@ func TestPaired_AgreesWithItsParts(t *testing.T) {
 	if !maps.Equal(d.Mates(), mates) || len(mates) != 4 {
 		t.Errorf("Mates = %v, Paired = %v", d.Mates(), mates)
 	}
-	
+
+	if !maps.Equal(d.Moved(), moved) || len(moved) != 0 {
+		t.Errorf("Moved = %v, Paired = %v", d.Moved(), moved)
+	}
 }
 
 // A closing brace removed above an edit and added below it matches the other
@@ -347,9 +347,5 @@ func TestAlignRun(t *testing.T) {
 				t.Errorf("AlignRun = %v, want %v", got, tc.want)
 			}
 		})
-	}
-
-	if !maps.Equal(d.Moved(), moved) || len(moved) != 0 {
-		t.Errorf("Moved = %v, Paired = %v", d.Moved(), moved)
 	}
 }

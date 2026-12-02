@@ -166,7 +166,6 @@ func prosePayload(typ reflect.Type, seen []reflect.Type) (string, bool) {
 		return prosePayload(typ.Elem(), seen)
 	case reflect.Struct:
 		for field := range typ.Fields() {
-			field := field
 			if strings.Contains(strings.ToLower(field.Name), "body") {
 				return typ.Name() + "." + field.Name, true
 			}

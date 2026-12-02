@@ -1,3 +1,9 @@
+## v1.37.1 (2026-12-02)
+
+### Fix
+
+- **vimtext**: remove the stray tracked nvim.log
+
 ## v1.37.0 (2026-12-02)
 
 ### Feat

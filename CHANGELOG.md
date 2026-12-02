@@ -1,3 +1,10 @@
+## v1.37.0 (2026-12-02)
+
+### Feat
+
+- **api**: remove ratelimit, vimtext title and clipboard, and PR preview types
+- **api**: remove exports no consumer imports
+
 ## v1.36.2 (2026-12-02)
 
 ### Refactor

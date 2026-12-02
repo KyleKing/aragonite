@@ -20,8 +20,6 @@ type Styles struct {
 	Text, Placeholder, Prompt lipgloss.Style
 	// Cursor is the cell under the cursor and Selection a visual selection.
 	Cursor, Selection lipgloss.Style
-	// Title is the line Render draws above the text.
-	Title lipgloss.Style
 	// Insert, Normal, and Visual are the mode's badge in the footer.
 	Insert, Normal, Visual lipgloss.Style
 	// Key and Hint draw the footer's keys and their words, Status a message
@@ -38,7 +36,6 @@ func DefaultStyles() Styles {
 		Placeholder: s.Faint(true),
 		Cursor:      s.Reverse(true),
 		Selection:   s.Reverse(true),
-		Title:       s.Bold(true),
 		Insert:      badge.Reverse(true),
 		Normal:      badge,
 		Visual:      badge.Reverse(true).Italic(true),
@@ -62,7 +59,6 @@ func StylesFor(sk *skin.Skin) Styles {
 		Prompt:      sk.Accent,
 		Cursor:      s.Reverse(true),
 		Selection:   sk.Selected(sk.Body),
-		Title:       sk.Title,
 		Insert:      sk.BadgeActive,
 		Normal:      sk.Badge,
 		Visual:      sk.Badge.Foreground(sk.Accent.GetForeground()),
@@ -785,14 +781,7 @@ func (f *Field) Footer(width int) string {
 	return out + strings.Repeat(" ", max(0, width-ansi.StringWidth(out)))
 }
 
-// Render is the whole field: the title when there is one, the text, and the
-// footer.
+// Render is the whole field: the text and the footer.
 func (f *Field) Render(width int) string {
-	parts := make([]string, 0, 3)
-	if f.title != "" {
-		t := ansi.Truncate(glyph.Settle(f.title), width, "…")
-		parts = append(parts, f.look.styles.Title.Render(t)+strings.Repeat(" ", max(0, width-ansi.StringWidth(t))))
-	}
-
-	return strings.Join(append(parts, f.View(width), f.Footer(width)), "\n")
+	return f.View(width) + "\n" + f.Footer(width)
 }

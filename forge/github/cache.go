@@ -22,7 +22,6 @@ var (
 	PRCache              = cache.NewRegistered[*forge.PullRequest](defaultTTL)
 	PRDetailCache        = cache.NewRegistered[*forge.PRDetail](defaultTTL)
 	PRListCache          = cache.NewRegistered[[]forge.PullRequest](defaultTTL)
-	PRPreviewCache       = cache.NewRegistered[*forge.PRPreview](defaultTTL)
 	PRSearchCache        = cache.NewRegistered[[]forge.PullRequest](defaultTTL)
 	WorkflowCache        = cache.NewRegistered[*forge.WorkflowSummary](workflowTTL)
 )

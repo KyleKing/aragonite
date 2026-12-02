@@ -38,16 +38,15 @@
 // it, and [WithOneLine] makes a one-row field that scrolls sideways.
 //
 // The register is one unnamed register, shared between fields with
-// [WithRegister] and copied to the system clipboard over OSC 52 with
-// [WithClipboard]. $EDITOR stays the way out for anything long: [WithEditor]
+// [WithRegister]. $EDITOR stays the way out for anything long: [WithEditor]
 // binds ctrl+e to [Edit], which hands the text to the user's editor through
 // tea.ExecProcess and answers an [EditedMsg] the field takes back, keeping the
 // draft when the editor fails.
 //
 // A Field draws in three pieces so a screen can frame it its own way: View is
 // the text, Footer the mode's badge and keys (or the : line, a refusal from
-// [WithValidator], a completion's place in its list), and Render both under
-// an optional title. Hints answers the footer's keys for a screen that fits
-// them into a footer of its own. [StylesFor] draws it in a skin's faces,
-// correct at truecolor, 256 colors, 16 colors, and NO_COLOR.
+// [WithValidator], a completion's place in its list), and Render both. Hints
+// answers the footer's keys for a screen that fits them into a footer of its
+// own. [StylesFor] draws it in a skin's faces, correct at truecolor, 256 colors,
+// 16 colors, and NO_COLOR.
 package vimtext

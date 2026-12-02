@@ -340,17 +340,16 @@ func TestPaste(t *testing.T) {
 	}
 }
 
-// TestRegister_SharedAndClipboard puts a yank from one field in another, and
-// copies it to the clipboard only for a field that asks.
-func TestRegister_SharedAndClipboard(t *testing.T) {
+// TestRegister_Shared puts a yank from one field in another.
+func TestRegister_Shared(t *testing.T) {
 	t.Parallel()
 
 	reg := &vimtext.Register{}
-	a := vimtext.New("hello world", vimtext.WithRegister(reg), vimtext.WithClipboard())
+	a := vimtext.New("hello world", vimtext.WithRegister(reg))
 	b := vimtext.New("", vimtext.WithRegister(reg))
 
-	if msgs := press(t, a, "<Esc>0yiw"); len(msgs) != 1 {
-		t.Fatalf("a clipboard field's yank answers %#v", msgs)
+	if msgs := press(t, a, "<Esc>0yiw"); len(msgs) != 0 {
+		t.Fatalf("a yank answers %#v", msgs)
 	}
 
 	if reg.Text != "hello" || reg.Linewise {
@@ -358,7 +357,7 @@ func TestRegister_SharedAndClipboard(t *testing.T) {
 	}
 
 	if msgs := press(t, b, "<Esc>pyy"); len(msgs) != 0 {
-		t.Fatalf("a field without the clipboard answers %#v", msgs)
+		t.Fatalf("a paste answers %#v", msgs)
 	}
 
 	if b.Value() != "hello" || !reg.Linewise {

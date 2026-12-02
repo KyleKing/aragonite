@@ -96,10 +96,6 @@ func WithPlaceholder(s string) Option { return func(f *Field) { f.placeholder = 
 // line up under the text rather than under it.
 func WithPrompt(s string) Option { return func(f *Field) { f.prompt = s } }
 
-// WithTitle is the line [Field.Render] draws above the text, naming what is
-// being written.
-func WithTitle(s string) Option { return func(f *Field) { f.title = s } }
-
 // WithValidator refuses a save with a reason, for a value that has rules such
 // as a bookmark name.
 func WithValidator(v Validator) Option { return func(f *Field) { f.validate = v } }
@@ -110,10 +106,6 @@ func WithCompleter(c Completer) Option { return func(f *Field) { f.complete = c 
 
 // WithRegister shares the unnamed register with other fields.
 func WithRegister(r *Register) Option { return func(f *Field) { f.reg = r } }
-
-// WithClipboard copies whatever fills the register to the system clipboard
-// through OSC 52, which a terminal applies only where it allows it.
-func WithClipboard() Option { return func(f *Field) { f.clipboard = true } }
 
 // WithEditor lets ctrl+e hand the text to $VISUAL or $EDITOR through [Edit],
 // in a temporary file named by pattern (as os.CreateTemp takes it, such as
@@ -147,7 +139,7 @@ type Field struct {
 
 	find findState
 
-	id, prompt, placeholder, title, editor string
+	id, prompt, placeholder, editor string
 
 	status string
 
@@ -174,8 +166,6 @@ type Field struct {
 	failed    bool
 	vim       bool
 	oneLine   bool
-	clipboard bool
-	clip      bool
 	done      bool
 	replaying bool
 }
@@ -332,14 +322,11 @@ func (f *Field) key(k tea.KeyPressMsg) tea.Cmd {
 		f.comp = nil
 	}
 
-	var cmd tea.Cmd
 	if f.mode == Insert {
-		cmd = f.insertKey(tok, insertText(k))
-	} else {
-		cmd = f.normalKey(tok)
+		return f.insertKey(tok, insertText(k))
 	}
 
-	return tea.Batch(cmd, f.flushClipboard())
+	return f.normalKey(tok)
 }
 
 // insertText is what a key types, or "" for a key that types nothing.
@@ -381,15 +368,4 @@ func (f *Field) say(s string, failed bool) { f.status, f.failed = s, failed }
 // yanked fills the register.
 func (f *Field) yanked(text string, linewise bool) {
 	f.reg.Text, f.reg.Linewise = text, linewise
-	f.clip = f.clipboard
-}
-
-func (f *Field) flushClipboard() tea.Cmd {
-	if !f.clip {
-		return nil
-	}
-
-	f.clip = false
-
-	return tea.SetClipboard(f.reg.Text)
 }

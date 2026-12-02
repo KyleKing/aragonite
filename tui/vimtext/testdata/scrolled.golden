@@ -1,10 +1,8 @@
-describe qpvx                                                                   
 Refs: 日本語 and naïve café                                                     
 - one                                                                           
 - two                                                                           
  NORMAL  ⏎ save · i insert · esc cancel · ctrl+e $EDITOR                        
 
-[1;38;2;202;211;245mdescribe qpvx[m                                                                   
 [38;2;202;211;245mRefs: 日本語 and naïve café[m                                                     
 [38;2;202;211;245m- one[m                                                                           
 [38;2;202;211;245m- tw[m[7mo[m                                                                           

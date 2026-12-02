@@ -1,4 +1,3 @@
-describe qpvx                                                                   
 Fix the race in the read marks: two panes wrote the same file at once, and the  
 second write dropped the first one's marks.                                     
                                                                                 
@@ -7,7 +6,6 @@ Refs: 日本語 and naïve café
 - two                                                                           
  NORMAL  :wq                                                                    
 
-[1;38;2;202;211;245mdescribe qpvx[m                                                                   
 [38;2;202;211;245mFix the race in the read marks: two panes wrote the same file at once, and the [m 
 [38;2;202;211;245msecond write dropped the first one's marks.[m                                     
                                                                                 

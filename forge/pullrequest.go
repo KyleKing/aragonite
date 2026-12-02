@@ -222,14 +222,3 @@ type WorkflowSummary struct {
 	Failing    int
 	InProgress int
 }
-
-// PRPreview is the little a PRs-tab row needs to show under the table: enough
-// to judge whether the pull request is worth opening, and nothing that costs
-// GitHub a second query to answer.
-type PRPreview struct {
-	Body           string
-	ReviewDecision string
-	Reviewers      []string
-	Additions      int
-	Deletions      int
-}

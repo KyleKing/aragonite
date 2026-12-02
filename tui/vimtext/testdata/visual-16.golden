@@ -1,4 +1,3 @@
-[1;94mdescribe qpvx[m                                                                   
 [94mFix the race [m[7mi[m[4;7;4mn[m[94m the read marks: two panes wrote the same file at once, and the [m 
 [94msecond write dropped the first one's marks.[m                                     
                                                                                 

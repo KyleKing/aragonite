@@ -109,7 +109,6 @@ func TestInvalidatePRCaches_DropsEveryPullRequestView(t *testing.T) {
 	github.PRCache.Set("k", cache.NoStamp, &forge.PullRequest{Number: 1})
 	github.PRListCache.Set("k", cache.NoStamp, []forge.PullRequest{{Number: 1}})
 	github.PRDetailCache.Set("k", cache.NoStamp, &forge.PRDetail{})
-	github.PRPreviewCache.Set("k", cache.NoStamp, &forge.PRPreview{})
 	github.MergedPRHeadsCache.Set("k", cache.NoStamp, map[string]string{"a": "b"})
 	github.WorkflowCache.Set("k", cache.NoStamp, &forge.WorkflowSummary{Total: 1})
 
@@ -119,12 +118,11 @@ func TestInvalidatePRCaches_DropsEveryPullRequestView(t *testing.T) {
 	_, held["pr"] = github.PRCache.Get("k", cache.NoStamp)
 	_, held["list"] = github.PRListCache.Get("k", cache.NoStamp)
 	_, held["detail"] = github.PRDetailCache.Get("k", cache.NoStamp)
-	_, held["preview"] = github.PRPreviewCache.Get("k", cache.NoStamp)
 	_, held["merged heads"] = github.MergedPRHeadsCache.Get("k", cache.NoStamp)
 	_, held["workflow"] = github.WorkflowCache.Get("k", cache.NoStamp)
 
 	want := map[string]bool{
-		"pr": false, "list": false, "detail": false, "preview": false, "merged heads": false, "workflow": true,
+		"pr": false, "list": false, "detail": false, "merged heads": false, "workflow": true,
 	}
 	if !maps.Equal(held, want) {
 		t.Errorf("held after invalidation = %v, want %v", held, want)

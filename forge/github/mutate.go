@@ -74,7 +74,6 @@ func InvalidatePRCaches() {
 	PRCache.Clear()
 	PRListCache.Clear()
 	PRDetailCache.Clear()
-	PRPreviewCache.Clear()
 	MergedPRHeadsCache.Clear()
 }
 

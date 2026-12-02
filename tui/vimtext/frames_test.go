@@ -80,7 +80,7 @@ func field(t *testing.T, profile colorprofile.Profile, keys string, opts ...vimt
 	t.Helper()
 
 	opts = append([]vimtext.Option{
-		vimtext.WithTitle("describe qpvx"), vimtext.WithStyles(vimtext.StylesFor(sk(profile))),
+		vimtext.WithStyles(vimtext.StylesFor(sk(profile))),
 		vimtext.WithEditor("t-*.md"),
 	}, opts...)
 	f := vimtext.New(prose, opts...)

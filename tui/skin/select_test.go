@@ -18,7 +18,7 @@ var bold = regexp.MustCompile(`\x1b\[(?:[0-9;]*;)?1(?:;[0-9;]*)?m`)
 
 func hasColor(s string) bool {
 	for _, seq := range regexp.MustCompile(`\x1b\[([0-9;]*)m`).FindAllStringSubmatch(s, -1) {
-		for _, p := range strings.Split(seq[1], ";") {
+		for p := range strings.SplitSeq(seq[1], ";") {
 			switch {
 			case len(p) == 2 && (p[0] == '3' || p[0] == '4' || p[0] == '9') && p[1] <= '8':
 				return true

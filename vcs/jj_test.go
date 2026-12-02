@@ -134,7 +134,7 @@ func TestParseJJStatus(t *testing.T) {
 
 func parseJJStatusCounts(out string) int {
 	count := 0
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmed, "A ") || strings.HasPrefix(trimmed, "M ") ||
 			strings.HasPrefix(trimmed, "D ") || strings.HasPrefix(trimmed, "R ") {

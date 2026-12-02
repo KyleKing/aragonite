@@ -3,6 +3,7 @@
 package cache
 
 import (
+	"maps"
 	"sync"
 	"time"
 )
@@ -163,9 +164,7 @@ func (c *TTLCache[T]) restore(key string, value T, storedAt, expiresAt time.Time
 	defer c.mu.Unlock()
 
 	merged := make(map[string]string, len(seen)+1)
-	for scope, fingerprint := range seen {
-		merged[scope] = fingerprint
-	}
+	maps.Copy(merged, seen)
 
 	if stamp.Fingerprint != "" {
 		merged[stamp.Scope] = stamp.Fingerprint

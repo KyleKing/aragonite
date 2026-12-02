@@ -53,10 +53,8 @@ func runGH(ctx context.Context, dir string, env []string, args ...string) ([]byt
 // reports the exit status and cmd.Output leaves the message on Stderr rather
 // than in err itself.
 func ghExecError(err error) error {
-	var exitErr *exec.ExitError
-
 	stderr := ""
-	if errors.As(err, &exitErr) {
+	if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
 		stderr = strings.TrimSpace(string(exitErr.Stderr))
 	}
 

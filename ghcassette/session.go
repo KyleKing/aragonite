@@ -168,7 +168,7 @@ func (s *Session) Played(t TB) []int {
 
 	played := []int{}
 
-	for _, field := range strings.Fields(string(raw)) {
+	for field := range strings.FieldsSeq(string(raw)) {
 		n, err := strconv.Atoi(field)
 		if err != nil {
 			t.Fatalf("reading the journal: %v", err)

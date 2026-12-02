@@ -156,7 +156,7 @@ func parse(body string, s Styles) []segment {
 	)
 
 	body = commentRe.ReplaceAllString(body, "")
-	for _, raw := range strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n") {
+	for raw := range strings.SplitSeq(strings.ReplaceAll(body, "\r\n", "\n"), "\n") {
 		segs = append(segs, p.line(raw)...)
 	}
 
@@ -254,9 +254,9 @@ func (p *parser) block(raw, trimmed string) []segment {
 		return p.heading(match[1])
 	}
 
-	if strings.HasPrefix(trimmed, ">") {
+	if after, ok := strings.CutPrefix(trimmed, ">"); ok {
 		return []segment{{
-			text:   inline(strings.TrimPrefix(trimmed, ">")),
+			text:   inline(after),
 			prefix: quoteMarker,
 			style:  p.styles.Muted,
 		}}

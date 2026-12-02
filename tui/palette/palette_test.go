@@ -427,8 +427,8 @@ func TestBrowse_KeyExplainsInsteadOfRunning(t *testing.T) {
 }
 
 func lastRun(msgs []tea.Msg) (palette.RunMsg, bool) {
-	for i := len(msgs) - 1; i >= 0; i-- {
-		if r, ok := msgs[i].(palette.RunMsg); ok {
+	for _, msg := range slices.Backward(msgs) {
+		if r, ok := msg.(palette.RunMsg); ok {
 			return r, true
 		}
 	}

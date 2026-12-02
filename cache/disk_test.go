@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -154,10 +155,8 @@ func TestNoBodyReachesDisk(t *testing.T) {
 // prosePayload walks a persisted type for a field holding text a person wrote
 // rather than a name, a state, or a count.
 func prosePayload(typ reflect.Type, seen []reflect.Type) (string, bool) {
-	for _, visited := range seen {
-		if visited == typ {
-			return "", false
-		}
+	if slices.Contains(seen, typ) {
+		return "", false
 	}
 
 	seen = append(seen, typ)
@@ -166,8 +165,8 @@ func prosePayload(typ reflect.Type, seen []reflect.Type) (string, bool) {
 	case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
 		return prosePayload(typ.Elem(), seen)
 	case reflect.Struct:
-		for i := range typ.NumField() {
-			field := typ.Field(i)
+		for field := range typ.Fields() {
+			field := field
 			if strings.Contains(strings.ToLower(field.Name), "body") {
 				return typ.Name() + "." + field.Name, true
 			}
@@ -221,11 +220,7 @@ func watchForTornFiles(t *testing.T, path string, done <-chan struct{}) func() {
 
 	var reader sync.WaitGroup
 
-	reader.Add(1)
-
-	go func() {
-		defer reader.Done()
-
+	reader.Go(func() {
 		for {
 			select {
 			case <-done:
@@ -245,7 +240,7 @@ func watchForTornFiles(t *testing.T, path string, done <-chan struct{}) func() {
 				return
 			}
 		}
-	}()
+	})
 
 	return reader.Wait
 }
@@ -264,11 +259,7 @@ func TestConcurrentWritersLeaveNoHalfWrittenFile(t *testing.T) {
 	awaitReader := watchForTornFiles(t, path, done)
 
 	for writer := range 8 {
-		writers.Add(1)
-
-		go func() {
-			defer writers.Done()
-
+		writers.Go(func() {
 			store := cache.NewDiskCache(dir)
 			memory := cache.NewTTLCache[[]prInfo](time.Hour)
 			prs := []prInfo{{Number: writer, Title: strings.Repeat("t", 512)}}
@@ -282,7 +273,7 @@ func TestConcurrentWritersLeaveNoHalfWrittenFile(t *testing.T) {
 					t.Errorf("read a partial value: %+v", got)
 				}
 			}
-		}()
+		})
 	}
 
 	writers.Wait()

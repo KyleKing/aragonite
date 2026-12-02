@@ -165,7 +165,7 @@ func withSubject(terms []string) []string {
 //
 //nolint:nonamedreturns // the two lists are told apart by name, not by order
 func splitSortQualifier(query string) (terms, sortArgs []string) {
-	for _, term := range strings.Fields(query) {
+	for term := range strings.FieldsSeq(query) {
 		value, isSort := strings.CutPrefix(term, "sort:")
 		if !isSort {
 			terms = append(terms, term)

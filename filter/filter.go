@@ -86,7 +86,7 @@ func Tokens(query string, scopes ...string) (string, map[string][]string) {
 
 	var plain []string
 
-	for _, word := range strings.Fields(query) {
+	for word := range strings.FieldsSeq(query) {
 		matched := false
 
 		for _, scope := range scopes {

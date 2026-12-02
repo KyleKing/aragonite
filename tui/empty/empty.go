@@ -92,7 +92,7 @@ func Card(s skin.Skin, e Empty, width, height int) []string {
 func wrap(text string, width int) []string {
 	var out []string
 
-	for _, w := range strings.Fields(text) {
+	for w := range strings.FieldsSeq(text) {
 		if n := len(out); n > 0 && lipgloss.Width(out[n-1])+1+lipgloss.Width(w) <= width {
 			out[n-1] += " " + w
 		} else {

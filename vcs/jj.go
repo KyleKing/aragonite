@@ -50,7 +50,7 @@ func parseJJBookmarkList(out string) []jjBookmark {
 	byName := make(map[string]*jjBookmark)
 	var order []string
 
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		if line == "" {
 			continue
 		}
@@ -265,7 +265,7 @@ func (j *JJOperations) countUnstaged(ctx context.Context, repoPath string) int {
 	}
 
 	unstaged := 0
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmed, "A ") || strings.HasPrefix(trimmed, "M ") ||
 			strings.HasPrefix(trimmed, "D ") || strings.HasPrefix(trimmed, "R ") {
@@ -438,7 +438,7 @@ func (j *JJOperations) GetRemoteURL(ctx context.Context, repoPath string) (strin
 		return "", err
 	}
 
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		if strings.HasPrefix(line, "origin") {
 			parts := strings.Fields(line)
 			if len(parts) >= jjRemoteListMinFields {
@@ -532,7 +532,7 @@ func (j *JJOperations) resolveDefaultBookmark(ctx context.Context, repoPath stri
 		return defaultMainBranch
 	}
 
-	for _, field := range strings.Fields(out) {
+	for field := range strings.FieldsSeq(out) {
 		name := strings.TrimSuffix(field, "*")
 		if name, _, found := strings.Cut(name, "@"); found {
 			if name != "" {

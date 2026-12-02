@@ -181,7 +181,7 @@ func colRow(s Styles, h Hint, keys, room int) []string {
 func prose(what string, room int) []string {
 	var out []string
 
-	for _, w := range strings.Fields(what) {
+	for w := range strings.FieldsSeq(what) {
 		if n := len(out); n > 0 && lipgloss.Width(out[n-1])+1+lipgloss.Width(w) <= room {
 			out[n-1] += " " + w
 		} else {

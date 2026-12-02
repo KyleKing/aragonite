@@ -3,6 +3,7 @@ package vcs
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 )
 
@@ -22,13 +23,7 @@ const (
 // IsDefaultBranchName reports whether name is one of the conventional
 // default-branch names that cleanup should never treat as a feature branch.
 func IsDefaultBranchName(name string) bool {
-	for _, candidate := range DefaultBranchNames {
-		if name == candidate {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(DefaultBranchNames, name)
 }
 
 // StatusReader answers summary-level queries about a repository's current state.

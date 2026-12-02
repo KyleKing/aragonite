@@ -278,7 +278,7 @@ func Parse(patch []byte) *Diff {
 		hunk    int
 	)
 
-	for _, raw := range strings.Split(string(patch), "\n") {
+	for raw := range strings.SplitSeq(string(patch), "\n") {
 		switch {
 		case strings.HasPrefix(raw, "diff --git "):
 			out.Files = append(out.Files, gitHeader(raw[len("diff --git "):]))

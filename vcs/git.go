@@ -888,7 +888,7 @@ func detectRemoteProtocol(remoteURL string) string {
 func parseConfigList(out string) map[string]string {
 	values := make(map[string]string)
 
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		key, value, found := strings.Cut(line, "=")
 		if !found {
 			continue

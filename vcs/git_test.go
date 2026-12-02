@@ -211,8 +211,8 @@ func classifyStatusEntry(x, y byte) (int, int, int, int) {
 func parseStatusOutput(out string) (int, int, int, int) {
 	var staged, unstaged, untracked, conflicted int
 
-	entries := strings.Split(out, "\x00")
-	for _, entry := range entries {
+	entries := strings.SplitSeq(out, "\x00")
+	for entry := range entries {
 		if len(entry) < 2 {
 			continue
 		}

@@ -2,8 +2,8 @@ package vimtext_test
 
 // keyCase is a key sequence typed from normal mode at the | in from, and the
 // text, cursor, and mode it leaves, the mode named by its badge in ends
-// (NORMAL when empty). Every case that ends in normal mode is also checked against nvim
-// (or vim set up with nvim's defaults) where one is installed.
+// (NORMAL when empty). Every case that ends in normal mode is also checked against vim
+// set up with nvim's defaults where vim is installed.
 type keyCase struct {
 	name, from, keys, want, ends string
 	// diverges names a deliberate difference from nvim, so the oracle skips

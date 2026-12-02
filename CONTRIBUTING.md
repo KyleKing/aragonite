@@ -46,7 +46,7 @@ fail in CI with "Illegal option -o pipefail". A task that uses them sets
 Follow [AGENTS.md](AGENTS.md) for code organization, testing patterns, and error handling.
 [docs/go-best-practices.md](docs/go-best-practices.md) carries the worked examples.
 
-Linting is configured in `.golangci.toml` with 40+ rules. Run `mise run format` to auto-fix.
+Linting is configured in `.golangci.toml`. Run `mise run format` to auto-fix.
 
 ## Git Workflow
 

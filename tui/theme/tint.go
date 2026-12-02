@@ -32,6 +32,7 @@ func Tint(base, accent color.Color, d Depth) color.Color {
 
 // Blend lays accent over base at alpha share, the way a translucent color is
 // composited (in sRGB, as a terminal or a browser would draw it), so 0 is base
+// slop-strata:ignore x/stale-prose sRGB is a color space
 // and 1 is accent. A diff's wash and mark are this, at the shares catppuccin's
 // and GitHub's diff highlights use: a pale accent over a dark base stays dark,
 // where a Lab Mix would lift it toward the accent's lightness.

@@ -31,7 +31,7 @@ Pick context names at the level where meaning changes. A cursor target that chan
 ## Surfaces
 
 - **`<tool> keys`.** `keyusage.Write` prints the never-used bindings, the ones gone stale, the misses, the overloads, and any contexts missing from the keymap
-- **Brightening.** `keyhint.Hint.Fresh` is a level from `Usage.Level(ctx, path, now)`: unused for 7 days underlines the key, for 14 days bolds it, and for 28 days or never does both. `Line`, `Help`, `Page`, and `Panel` all draw it, so the keys that need learning stand out in the place you look them up
+- **Brightening.** `keyhint.Hint.Fresh` is a level from `Usage.Level(ctx, path, now)`: unused for 7 days underlines the key, for 14 days bolds it, and for 28 days or never does both. `Line`, `Help`, and `Panel` all draw it, so the keys that need learning stand out in the place you look them up
 
 ## Not built
 

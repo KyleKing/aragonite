@@ -103,6 +103,7 @@ func (st *Store) Set(scope string) (*Set, error) {
 // Unread reports whether a hunk of a scope has not been read. A scope whose file cannot be read
 // answers unread for every hunk, since showing a hunk again is the safe failure. Its signature is
 // the one a consumer's read-state seam declares with plain strings (jojo's model.ReadState), so a
+// slop-strata:ignore x/stale-prose names jojo's model.ReadState
 // *Store satisfies such an interface as it is.
 func (st *Store) Unread(scope, hunkID string) bool {
 	if st == nil {

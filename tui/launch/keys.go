@@ -16,7 +16,7 @@ import (
 //		if m.early.Hold(msg) {
 //			return m, nil
 //		}
-//	case loadedMsg:
+//	case loaded:
 //		m.apply(msg)
 //		held := m.early.Release()
 //		return launch.Replay(m, held)

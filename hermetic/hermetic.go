@@ -258,6 +258,7 @@ func isolate(root string, owner Paths) error {
 
 // gitConfig is the isolated home's global git config. A commit, merge, or fetch ends by starting
 // `git maintenance run --auto`, which git 2.47 and later detaches: it takes objects/maintenance.lock
+// slop-strata:ignore x/stale-prose git's own maintenance.lock file
 // and returns before releasing it, and an older git's `gc --auto` detaches the same way once it
 // has work. Either one writes into .git/objects after the command that started it has returned,
 // so t.TempDir's cleanup fails with "directory not empty" when it runs first.

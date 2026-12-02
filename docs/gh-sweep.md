@@ -61,7 +61,7 @@ pattern was exactly the signal `docs/extraction.md` describes: generic go-gh cli
 infrastructure, not gh-sweep-specific.
 
 gh-sweep's `internal/github/transport.go` is now a thin wrapper: `SetTestTransport`
-delegates straight to `transport.SetTestTransport`, and `clientOptions()` calls
+delegates straight to `transport.SetTestTransport`, and `clientOptions()` calls <!-- slop-strata:ignore x/stale-prose names gh-sweep identifiers -->
 `transport.Current(http.DefaultTransport)` for the `Transport` field. No call site outside
 that one file changed. `go.mod` pins a real released aragonite commit
 (`go get github.com/kyleking/aragonite@<commit>`); a gitignored `go.work` overrides it to
@@ -121,7 +121,7 @@ says don't build ahead of a real want.
   boundary worth stating so nobody tries to push these into gh-repo-dashboard later.
 - **Cross-referencing remote and local staleness**: gh-sweep's namespace orphan scan finds
   branches whose PR merged/closed on GitHub, whether or not you have them checked out.
-  gh-repo-dashboard's `CleanupMerged` only sees branches that exist locally. A gh-sweep
+  gh-repo-dashboard's `CleanupMerged` only sees branches that exist locally. A gh-sweep <!-- slop-strata:ignore x/stale-prose names gh-sweep identifiers -->
   finding ("this remote branch is gone-merged") could flag a matching *local* stale branch
   in gh-repo-dashboard too. Real integration, not a shared package — would need the two
   tools to agree on an identity format for "this local branch is this remote branch," which

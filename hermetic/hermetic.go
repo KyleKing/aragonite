@@ -46,20 +46,13 @@ type Runner interface{ Run() int }
 type Option func(*settings)
 
 type settings struct {
-	apps  []string
-	extra []string
+	apps []string
 }
 
 // App guards a tool's own directories of the real account: its config, state, cache, and data
 // directories, each <xdg dir>/<name>. Pass the name the tool files its state under.
 func App(names ...string) Option {
 	return func(s *settings) { s.apps = append(s.apps, names...) }
-}
-
-// Guard adds absolute paths of the real account, files or directories walked whole, that a run
-// must leave as it found them.
-func Guard(paths ...string) Option {
-	return func(s *settings) { s.extra = append(s.extra, paths...) }
 }
 
 // Main is a package's TestMain: it runs the tests in a home of their own and exits with their
@@ -76,7 +69,7 @@ func Run(m Runner, opts ...Option) int {
 		opt(&s)
 	}
 
-	owner, err := RealPaths()
+	owner, err := realPaths()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hermetic:", err)
 
@@ -92,11 +85,11 @@ func Run(m Runner, opts ...Option) int {
 
 	defer os.RemoveAll(root) //nolint:errcheck // a temp dir left behind is harmless
 
-	guarded := append(owner.Guarded(s.apps...), s.extra...)
+	guarded := owner.Guarded(s.apps...)
 	before := Take(guarded...)
 	repos := takeRepos(context.Background())
 
-	if err := Isolate(root, owner); err != nil {
+	if err := isolate(root, owner); err != nil {
 		fmt.Fprintln(os.Stderr, "hermetic:", err)
 
 		return 1
@@ -157,8 +150,8 @@ type Paths struct {
 	GH     string // gh's config directory
 }
 
-// RealPaths reads the real account's directories from the environment as it is before Isolate.
-func RealPaths() (Paths, error) {
+// realPaths reads the real account's directories from the environment as it is before isolate.
+func realPaths() (Paths, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return Paths{}, fmt.Errorf("finding the home directory: %w", err)
@@ -209,14 +202,14 @@ func envOr(key, fallback string) string {
 	return fallback
 }
 
-// Isolate points the process at a home under root: HOME and every XDG directory, jj's and git's
+// isolate points the process at a home under root: HOME and every XDG directory, jj's and git's
 // user config, gh's config, and the temp directory, so every t.TempDir and every repository a test
 // makes is under root too. It unsets GitRepoEnv, which a git hook running the tests sets, so a
 // fixture's git finds the repository it is run in rather than the one being committed. It names
 // the committer for jj and git, turns off git's auto maintenance (see gitConfig), and sets RootEnv
 // to root. Go's own caches stay where owner's are,
 // since a cold build cache would rebuild the standard library for every test that builds a binary.
-func Isolate(root string, owner Paths) error {
+func isolate(root string, owner Paths) error {
 	home := filepath.Join(root, "home")
 	tmp := filepath.Join(root, "tmp")
 	config := filepath.Join(home, ".config")

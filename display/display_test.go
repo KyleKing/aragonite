@@ -148,41 +148,6 @@ func TestChecksStatusSummary(t *testing.T) {
 	}
 }
 
-func TestWorkflowRunStatusDisplay(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name     string
-		expected string
-		run      forge.WorkflowRun
-	}{
-		{
-			name:     "completed shows conclusion",
-			run:      forge.WorkflowRun{Status: "completed", Conclusion: "success"},
-			expected: "success",
-		},
-		{
-			name:     "in progress shows status",
-			run:      forge.WorkflowRun{Status: "in_progress"},
-			expected: "in_progress",
-		},
-		{
-			name:     "queued shows status",
-			run:      forge.WorkflowRun{Status: "queued"},
-			expected: "queued",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			result := display.WorkflowRunStatusDisplay(tt.run)
-			if result != tt.expected {
-				t.Errorf("expected %q, got %q", tt.expected, result)
-			}
-		})
-	}
-}
-
 func TestWorkflowSummaryStatusDisplay(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -256,46 +221,6 @@ func TestCheckDetailStatusDisplay(t *testing.T) {
 	}
 }
 
-func TestCheckDuration_RendersElapsedOrEmDash(t *testing.T) {
-	t.Parallel()
-
-	start := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
-	tests := []struct {
-		name  string
-		want  string
-		check forge.CheckDetail
-	}{
-		{
-			name:  "completed",
-			check: forge.CheckDetail{StartedAt: start, CompletedAt: start.Add(90 * time.Second)},
-			want:  "1m30s",
-		},
-		{
-			name:  "rounds to the second",
-			check: forge.CheckDetail{StartedAt: start, CompletedAt: start.Add(1600 * time.Millisecond)},
-			want:  "2s",
-		},
-		{name: "instant", check: forge.CheckDetail{StartedAt: start, CompletedAt: start}, want: "0s"},
-		{name: "running", check: forge.CheckDetail{StartedAt: start}, want: display.EmDash},
-		{name: "never started", check: forge.CheckDetail{CompletedAt: start}, want: display.EmDash},
-		{
-			name:  "clock skew",
-			check: forge.CheckDetail{StartedAt: start, CompletedAt: start.Add(-time.Minute)},
-			want:  display.EmDash,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
-			if got := display.CheckDuration(tt.check); got != tt.want {
-				t.Errorf("CheckDuration = %q, want %q", got, tt.want)
-			}
-		})
-	}
-}
-
 func TestPRActivityAndGlyph(t *testing.T) {
 	t.Parallel()
 
@@ -338,60 +263,6 @@ func TestPRActivityAndGlyph(t *testing.T) {
 			}
 			if got := display.PRReviewGlyph(&tt.pr); got != tt.glyph {
 				t.Errorf("PRReviewGlyph = %q, want %q", got, tt.glyph)
-			}
-		})
-	}
-}
-
-func TestDefaultBranchCIConclusion(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		name string
-		want string
-		ci   forge.DefaultBranchCI
-	}{
-		{name: "no runs", ci: forge.DefaultBranchCI{}, want: "—"},
-		{
-			name: "every workflow green",
-			ci: forge.DefaultBranchCI{Workflows: []forge.CIWorkflowRun{
-				{Status: "completed", Conclusion: "success"},
-				{Status: "completed", Conclusion: "success"},
-			}},
-			want: forge.StatusPassing,
-		},
-		{
-			name: "one red outweighs the rest",
-			ci: forge.DefaultBranchCI{Workflows: []forge.CIWorkflowRun{
-				{Status: "completed", Conclusion: "success"},
-				{Status: "completed", Conclusion: "failure"},
-			}},
-			want: forge.StatusFailing,
-		},
-		{
-			name: "still running",
-			ci: forge.DefaultBranchCI{Workflows: []forge.CIWorkflowRun{
-				{Status: "completed", Conclusion: "success"},
-				{Status: "in_progress"},
-			}},
-			want: "pending",
-		},
-		{
-			name: "a red run wins even while another is running",
-			ci: forge.DefaultBranchCI{Workflows: []forge.CIWorkflowRun{
-				{Status: "in_progress"},
-				{Status: "completed", Conclusion: "failure"},
-			}},
-			want: forge.StatusFailing,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
-			if got := display.CIConclusion(&tt.ci); got != tt.want {
-				t.Errorf("Conclusion = %q, want %q", got, tt.want)
 			}
 		})
 	}

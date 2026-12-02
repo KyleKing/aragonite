@@ -13,96 +13,14 @@ import (
 	"github.com/kyleking/aragonite/vcs"
 )
 
-// GetWorkflowRunsForCommit returns the CI workflow run summary for a commit, using the cache when fresh.
-func GetWorkflowRunsForCommit(
-	ctx context.Context, repoPath, remoteID, commitSHA string,
-) (*forge.WorkflowSummary, error) {
-	if commitSHA == "" {
-		//nolint:nilnil // no commit means nothing to look up, not a failure
-		return nil, nil
-	}
-
-	cacheKey := cache.RemoteScope(repoPath, remoteID) + "\x00run:" + commitSHA
-	if cached, ok := WorkflowCache.Get(cacheKey, vcs.Stamp(repoPath)); ok {
-		return cached, nil
-	}
-
-	env := vcs.GetGitHubEnv(repoPath)
-
-	out, err := runGH(ctx, repoPath, env, "run", "list",
-		"--commit", commitSHA,
-		"--json", "databaseId,name,status,conclusion,url,createdAt,updatedAt",
-		"--limit", "10")
-	if err != nil {
-		return nil, err
-	}
-
-	var runs []struct {
-		Name       string `json:"name"`
-		Status     string `json:"status"`
-		Conclusion string `json:"conclusion"`
-		URL        string `json:"url"`
-		CreatedAt  string `json:"createdAt"`
-		UpdatedAt  string `json:"updatedAt"`
-		DatabaseID int64  `json:"databaseId"`
-	}
-
-	if err := json.Unmarshal(out, &runs); err != nil {
-		return nil, fmt.Errorf("parsing gh run list output: %w", err)
-	}
-
-	summary := &forge.WorkflowSummary{
-		Runs:  make([]forge.WorkflowRun, 0, len(runs)),
-		Total: len(runs),
-	}
-
-	for _, r := range runs {
-		// A malformed timestamp degrades to a zero time rather than failing
-		// the whole run list.
-		createdAt, _ := time.Parse(time.RFC3339, r.CreatedAt) //nolint:errcheck // best-effort, see comment above
-		updatedAt, _ := time.Parse(time.RFC3339, r.UpdatedAt) //nolint:errcheck // best-effort, see comment above
-
-		run := forge.WorkflowRun{
-			ID:         r.DatabaseID,
-			Name:       r.Name,
-			Status:     r.Status,
-			Conclusion: r.Conclusion,
-			URL:        r.URL,
-			CreatedAt:  createdAt,
-			UpdatedAt:  updatedAt,
-		}
-		summary.Runs = append(summary.Runs, run)
-
-		switch {
-		case r.Status == "in_progress" || r.Status == "queued":
-			summary.InProgress++
-		case r.Conclusion == "success":
-			summary.Passing++
-		case r.Conclusion == "skipped" || r.Conclusion == "neutral":
-			summary.Skipped++
-		case r.Conclusion == "cancelled": //nolint:misspell // GitHub's API spells its own conclusion this way
-			summary.Canceled++
-		default:
-			// checkStateFailure, timed_out, action_required, startup_failure,
-			// stale: every other conclusion GitHub can report reads as a
-			// failure here rather than silently dropping out of the total.
-			summary.Failing++
-		}
-	}
-
-	WorkflowCache.Set(cacheKey, vcs.Stamp(repoPath), summary)
-
-	return summary, nil
-}
-
 // ciRunLimit bounds how many runs one commit's history is read back to. A
 // commit with more runs than this has re-run workflows; the newest win.
 const ciRunLimit = "30"
 
-// DefaultBranchCICacheKey builds the cache key for one commit's default-branch
+// defaultBranchCICacheKey builds the cache key for one commit's default-branch
 // CI. The commit is part of the key, so a new head is a new entry rather than
 // an eviction, and the TTL alone governs how stale a run's state may be.
-func DefaultBranchCICacheKey(repoPath, remoteID, sha string) string {
+func defaultBranchCICacheKey(repoPath, remoteID, sha string) string {
 	return cache.RemoteScope(repoPath, remoteID) + "\x00ci:" + sha
 }
 
@@ -116,7 +34,7 @@ func CachedDefaultBranchCI(ctx context.Context, repoPath, remoteID string) (*for
 	}
 
 	return cache.Persisted(DefaultBranchCICache, remoteID,
-		DefaultBranchCICacheKey(repoPath, remoteID, def.SHA), cache.NoStamp)
+		defaultBranchCICacheKey(repoPath, remoteID, def.SHA), cache.NoStamp)
 }
 
 // CachedDefaultBranchCIStale is CachedDefaultBranchCI for a caller that would
@@ -133,7 +51,7 @@ func CachedDefaultBranchCIStale(
 	}
 
 	return cache.PersistedStale(DefaultBranchCICache, remoteID,
-		DefaultBranchCICacheKey(repoPath, remoteID, def.SHA), cache.NoStamp)
+		defaultBranchCICacheKey(repoPath, remoteID, def.SHA), cache.NoStamp)
 }
 
 // GetDefaultBranchCI returns the latest run of each workflow on the repo's
@@ -148,7 +66,7 @@ func GetDefaultBranchCI(ctx context.Context, repoPath, remoteID string) (*forge.
 		return nil, fmt.Errorf("resolving the default branch: %w", err)
 	}
 
-	cacheKey := DefaultBranchCICacheKey(repoPath, remoteID, def.SHA)
+	cacheKey := defaultBranchCICacheKey(repoPath, remoteID, def.SHA)
 	if cached, ok := cache.Persisted(DefaultBranchCICache, remoteID, cacheKey, cache.NoStamp); ok {
 		return cached, nil
 	}

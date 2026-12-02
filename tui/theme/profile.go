@@ -110,18 +110,18 @@ func Ground(c, base color.Color, lift Lift, profile colorprofile.Profile) color.
 	case colorprofile.TrueColor, colorprofile.Unknown:
 		return c
 	case colorprofile.ANSI256:
-		return Grey(base, lift)
+		return grey(base, lift)
 	default:
 		return lipgloss.NoColor{}
 	}
 }
 
-// Grey is the 256-color grey lift steps from the ramp step nearest base in
+// grey is the 256-color grey lift steps from the ramp step nearest base in
 // lightness, toward the light on a dark base and toward the dark on a light one.
 // Past either end of the ramp it is the cube's black or white.
-func Grey(base color.Color, lift Lift) color.Color {
+func grey(base color.Color, lift Lift) color.Color {
 	step := greyStep(base)
-	if !Dark(base) {
+	if !dark(base) {
 		lift = -lift
 	}
 
@@ -135,8 +135,8 @@ func Grey(base color.Color, lift Lift) color.Color {
 	}
 }
 
-// Dark reports whether c reads as a dark background: lightness under half.
-func Dark(c color.Color) bool {
+// dark reports whether c reads as a dark background: lightness under half.
+func dark(c color.Color) bool {
 	const half = 0.5
 
 	l, _, _ := lab(c)

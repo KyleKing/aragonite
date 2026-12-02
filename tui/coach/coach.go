@@ -119,10 +119,10 @@ const (
 	defaultRetireAfter = 3
 )
 
-// DefaultLimits are the limits the family ships with: none in the first minute, idle for two
+// defaultLimits are the limits the family ships with: none in the first minute, idle for two
 // seconds, ten minutes apart, four a session, three days before one repeats, retired after three
 // showings untaken.
-func DefaultLimits() Limits {
+func defaultLimits() Limits {
 	return Limits{
 		Warmup:      time.Minute,
 		Idle:        defaultIdle,
@@ -156,7 +156,7 @@ type Config[S any] struct {
 	Detectors []Detector
 	// Tips are the unlearned-key tips, in the order to teach them: tier by tier.
 	Tips []Suggestion
-	// Limits default to DefaultLimits when zero.
+	// Limits default to defaultLimits when zero.
 	Limits Limits
 }
 
@@ -185,7 +185,7 @@ func New[S any](cfg Config[S]) *Coach[S] {
 	}
 
 	if cfg.Limits == (Limits{}) {
-		cfg.Limits = DefaultLimits()
+		cfg.Limits = defaultLimits()
 	}
 
 	cfg.Ledger.Began(cfg.Start)

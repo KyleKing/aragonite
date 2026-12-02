@@ -23,10 +23,10 @@ type Reservation struct {
 	Under bool
 }
 
-// Reserved is the family-reserved keys (keymap principle P1b): undo, redo, reload, the tick,
+// reserved is the family-reserved keys (keymap principle P1b): undo, redo, reload, the tick,
 // visual range, yank, inspect, abandon, split, publish, insert, and the prefixes g z ] [ \ - b.
 // Each names the actions any tool may bind on it, and Unreserved fails any other.
-func Reserved() []Reservation {
+func reserved() []Reservation {
 	one := func(keys, meaning string, actions ...string) Reservation {
 		return Reservation{Keys: keys, Meaning: meaning, Actions: actions}
 	}
@@ -69,7 +69,7 @@ func Reserved() []Reservation {
 func Unreserved(bindings []Binding) []string {
 	var out []string
 
-	reserved := Reserved()
+	table := reserved()
 
 	for _, b := range bindings {
 		if b.Group == GroupMoved {
@@ -77,7 +77,7 @@ func Unreserved(bindings []Binding) []string {
 		}
 
 		for _, k := range b.Keys {
-			if why := reservedClash(reserved, b.Action, split(k)); why != "" {
+			if why := reservedClash(table, b.Action, split(k)); why != "" {
 				out = append(out, label(k)+" is "+b.Action+" here; "+why)
 			}
 		}

@@ -175,10 +175,10 @@ func LatestRunsOnBranch(
 		return nil, err
 	}
 
-	return LatestPerWorkflow(runs, within), nil
+	return latestPerWorkflow(runs, within), nil
 }
 
-// LatestPerWorkflow reduces a run listing to each workflow's current state,
+// latestPerWorkflow reduces a run listing to each workflow's current state,
 // newest first, dropping anything that finished before within elapsed. A
 // non-positive within keeps every age.
 //
@@ -187,7 +187,7 @@ func LatestRunsOnBranch(
 // workflow file, and display title together, because a workflow that reports a
 // mode in its title (a Pulumi preview against a Pulumi deploy) has two current
 // states rather than one.
-func LatestPerWorkflow(runs []forge.WorkflowRun, within time.Duration) []forge.WorkflowRun {
+func latestPerWorkflow(runs []forge.WorkflowRun, within time.Duration) []forge.WorkflowRun {
 	cutoff := time.Time{}
 	if within > 0 {
 		cutoff = time.Now().Add(-within)

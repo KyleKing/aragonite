@@ -208,7 +208,7 @@ func DiffView() []Binding {
 	out = append(out, Motions(Objects())...)
 	out = append(out, Folds()...)
 
-	return append(out, ViewOptions()...)
+	return append(out, viewOptions()...)
 }
 
 // Folds is the z page: folding and where the cursor line sits on screen.
@@ -228,8 +228,8 @@ func Folds() []Binding {
 	}
 }
 
-// ViewOptions is the \ page: how a diff is drawn.
-func ViewOptions() []Binding {
+// viewOptions is the \ page: how a diff is drawn.
+func viewOptions() []Binding {
 	v := func(action, key, what, short string) Binding {
 		return Binding{
 			Action: action, Keys: []string{`\ ` + key}, What: what, Short: short, Group: GroupView, Contexts: Diff,

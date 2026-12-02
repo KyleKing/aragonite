@@ -54,8 +54,8 @@ func (m *Model) Resolve(width int) Layout {
 	return Strip
 }
 
-// DrawerWidth is how wide the drawer is in a frame width cells wide.
-func DrawerWidth(width int) int {
+// drawerWidth is how wide the drawer is in a frame width cells wide.
+func drawerWidth(width int) int {
 	return max(min(max(drawerMin, width*drawerShare/percent), drawerMax, width-drawerKeep), min(width, drawerMin))
 }
 
@@ -69,7 +69,7 @@ func (m *Model) Rect(width, height int) overlay.Rect {
 	block := m.View(width, height)
 
 	if m.Resolve(width) == Drawer {
-		return overlay.At(block, width-DrawerWidth(width), 0)
+		return overlay.At(block, width-drawerWidth(width), 0)
 	}
 
 	return overlay.At(block, 0, height-len(block))
@@ -86,7 +86,7 @@ func (m *Model) Over(base []string, width int) []string {
 	block := m.View(width, len(base))
 
 	if m.Resolve(width) == Drawer {
-		return overlay.Blit(base, block, width-DrawerWidth(width), 0)
+		return overlay.Blit(base, block, width-drawerWidth(width), 0)
 	}
 
 	out := make([]string, len(base))
@@ -104,7 +104,7 @@ func (m *Model) View(width, height int) []string {
 	}
 
 	if m.Resolve(width) == Drawer {
-		return m.drawer(DrawerWidth(width), height)
+		return m.drawer(drawerWidth(width), height)
 	}
 
 	return m.strip(width, height)

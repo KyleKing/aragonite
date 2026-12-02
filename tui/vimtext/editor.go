@@ -19,8 +19,8 @@ type EditedMsg struct {
 	Text string
 }
 
-// Editor is the command line $VISUAL names, then $EDITOR, then vi.
-func Editor() string {
+// editor is the command line $VISUAL names, then $EDITOR, then vi.
+func editor() string {
 	for _, v := range []string{"VISUAL", "EDITOR"} {
 		if e := os.Getenv(v); e != "" {
 			return e
@@ -30,7 +30,7 @@ func Editor() string {
 	return "vi"
 }
 
-// Edit hands text to the user's editor ([Editor]) in a temporary file named by
+// Edit hands text to the user's editor ($VISUAL, $EDITOR, or vi) in a temporary file named by
 // pattern (as os.CreateTemp takes it, such as "jojo-*.md"), with the terminal
 // handed over through tea.ExecProcess, and answers an EditedMsg carrying id.
 // The editor's command line is split by sh, so EDITOR="code --wait" works.
@@ -57,12 +57,12 @@ func editCmd(id, text, pattern string) (*exec.Cmd, func(error) tea.Msg, error) {
 		return nil, nil, fmt.Errorf("writing a file to edit: %w", errors.Join(err, os.Remove(path)))
 	}
 
-	editor := Editor()
+	command := editor()
 
 	// The editor is a command line the user wrote, so a shell splits it, and
 	// the file is its argument.
 	//nolint:gosec // G204: the user's own editor setting, run on a file this program wrote.
-	cmd := exec.CommandContext(context.Background(), "sh", "-c", editor+` "$1"`, "sh", path)
+	cmd := exec.CommandContext(context.Background(), "sh", "-c", command+` "$1"`, "sh", path)
 
 	done := func(runErr error) tea.Msg {
 		b, readErr := os.ReadFile(path) //nolint:gosec // G304: the file written above.
@@ -70,7 +70,7 @@ func editCmd(id, text, pattern string) (*exec.Cmd, func(error) tea.Msg, error) {
 		os.Remove(path)
 
 		if err := errors.Join(runErr, readErr); err != nil {
-			return EditedMsg{ID: id, Text: text, Err: fmt.Errorf("editing in %s: %w", editor, err)}
+			return EditedMsg{ID: id, Text: text, Err: fmt.Errorf("editing in %s: %w", command, err)}
 		}
 
 		return EditedMsg{ID: id, Text: string(b)}

@@ -181,69 +181,6 @@ func CheckStatusDisplay(c forge.CheckDetail) string {
 	return strings.ReplaceAll(status, "_", " ")
 }
 
-// CheckDuration renders how long the check ran, or EmDash while it's still running.
-func CheckDuration(c forge.CheckDetail) string {
-	if c.StartedAt.IsZero() || c.CompletedAt.IsZero() {
-		return EmDash
-	}
-
-	elapsed := c.CompletedAt.Sub(c.StartedAt).Round(time.Second)
-	if elapsed < 0 {
-		return EmDash
-	}
-
-	return elapsed.String()
-}
-
-// CommentRelativeCreated returns a human-readable relative time for the comment.
-func CommentRelativeCreated(c forge.PRComment) string {
-	return RelativeTime(c.CreatedAt)
-}
-
-// PRDetailRelativeCreated returns a human-readable relative time for the pull request's creation.
-func PRDetailRelativeCreated(p forge.PRDetail) string {
-	return RelativeTime(p.CreatedAt)
-}
-
-// PRDetailRelativeUpdated returns a human-readable relative time for the pull request's last update.
-func PRDetailRelativeUpdated(p forge.PRDetail) string {
-	return RelativeTime(p.UpdatedAt)
-}
-
-// WorkflowRunStatusDisplay returns the workflow run's display status label.
-func WorkflowRunStatusDisplay(w forge.WorkflowRun) string {
-	if w.Status == forge.StatusCompleted {
-		return w.Conclusion
-	}
-
-	return w.Status
-}
-
-// CIConclusion rolls the workflows up into one word: failing if any failed,
-// pending while any is still going, passing when all succeeded, and EmDash
-// when the commit has no runs at all.
-func CIConclusion(c *forge.DefaultBranchCI) string {
-	if len(c.Workflows) == 0 {
-		return EmDash
-	}
-
-	pending := false
-	for i := range c.Workflows {
-		switch {
-		case c.Workflows[i].Conclusion == "failure":
-			return forge.StatusFailing
-		case c.Workflows[i].Status != forge.StatusCompleted:
-			pending = true
-		}
-	}
-
-	if pending {
-		return "pending"
-	}
-
-	return forge.StatusPassing
-}
-
 // WorkflowSummaryStatusDisplay returns a one-word overall status for the workflow runs.
 func WorkflowSummaryStatusDisplay(w forge.WorkflowSummary) string {
 	if w.Total == 0 {
@@ -260,12 +197,6 @@ func WorkflowSummaryStatusDisplay(w forge.WorkflowSummary) string {
 	}
 
 	return "mixed"
-}
-
-// PreviewReviewStatus reports the preview's review state in the same vocabulary the
-// full detail uses.
-func PreviewReviewStatus(p forge.PRPreview) string {
-	return reviewStatus(p.ReviewDecision, nil)
 }
 
 func reviewStatus(decision string, approvedBy []string) string {

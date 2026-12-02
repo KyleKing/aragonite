@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/kyleking/aragonite/display"
-	"github.com/kyleking/aragonite/forge"
 	"github.com/kyleking/aragonite/vcs"
 )
 
@@ -106,15 +105,6 @@ func TestModelRelativeTimes_ReadTheirOwnField(t *testing.T) {
 		{name: "stash", got: func(at time.Time) string { return display.StashRelativeDate(vcs.StashDetail{Date: at}) }},
 		{name: "repo", got: func(at time.Time) string {
 			return display.RepoRelativeModified(vcs.RepoSummary{LastModified: at})
-		}},
-		{name: "comment", got: func(at time.Time) string {
-			return display.CommentRelativeCreated(forge.PRComment{CreatedAt: at})
-		}},
-		{name: "pr created", got: func(at time.Time) string {
-			return display.PRDetailRelativeCreated(forge.PRDetail{CreatedAt: at})
-		}},
-		{name: "pr updated", got: func(at time.Time) string {
-			return display.PRDetailRelativeUpdated(forge.PRDetail{UpdatedAt: at})
 		}},
 	}
 

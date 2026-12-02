@@ -43,9 +43,6 @@ func Moved(seq, action string) Binding {
 // MovedAction is the action a Moved binding on seq dispatches on.
 func MovedAction(seq string) string { return movedPrefix + strings.Join(split(seq), " ") }
 
-// IsMoved reports whether action is a Moved binding's.
-func IsMoved(action string) bool { return strings.HasPrefix(action, movedPrefix) }
-
 // Move is where a moved key's job went: the action and the notice a press shows.
 type Move struct {
 	// To is the action that does the job now.

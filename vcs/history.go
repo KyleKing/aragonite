@@ -382,7 +382,7 @@ func (g *GitOperations) DiffRefs(ctx context.Context, repoPath, base, head strin
 		return nil, err
 	}
 
-	return ParsePatch(out), nil
+	return parsePatch(out), nil
 }
 
 // DiffWorktree diffs base against the working tree, covering staged and
@@ -395,7 +395,7 @@ func (g *GitOperations) DiffWorktree(ctx context.Context, repoPath, base string)
 		return nil, err
 	}
 
-	return ParsePatch(out), nil
+	return parsePatch(out), nil
 }
 
 // UntrackedFiles lists worktree files git does not track, honoring .gitignore.
@@ -572,7 +572,7 @@ func parseLogRecord(record string) CommitRecord {
 	rec.CommitTime, _ = time.Parse(time.RFC3339, fields[7]) //nolint:errcheck // same
 	rec.Subject = fields[8]
 	rec.Body = fields[9]
-	rec.Files = ParsePatch(fields[10])
+	rec.Files = parsePatch(fields[10])
 
 	return rec
 }
@@ -607,9 +607,9 @@ var patchLines = map[string]func(*patchParser, string){ //nolint:gochecknoglobal
 	"+++ ":             func(p *patchParser, l string) { p.bPath = patchPath(l[4:]) },
 }
 
-// ParsePatch parses unified-diff text of the kind `git diff` and `git log -p`
+// parsePatch parses unified-diff text of the kind `git diff` and `git log -p`
 // emit, expecting zero context (-U0) so hunks list only changed lines.
-func ParsePatch(text string) []CommitFile {
+func parsePatch(text string) []CommitFile {
 	p := &patchParser{}
 	for line := range strings.Lines(text) {
 		p.line(strings.TrimSuffix(line, "\n"))

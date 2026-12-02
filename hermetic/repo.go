@@ -18,9 +18,9 @@ import (
 // to use: what `git rev-parse --local-env-vars` prints, plus GIT_NAMESPACE, which moves every ref.
 // Hooks run with GIT_DIR set (and in a linked work tree, more of these), so a `go test` under a
 // pre-commit or pre-push hook inherits them, and every fixture `git init` or `git commit` in a temp
-// directory would then write into the repository being pushed. Isolate unsets
+// directory would then write into the repository being pushed. Run unsets
 // each of them, and the GIT_CONFIG_KEY_<n> and GIT_CONFIG_VALUE_<n> pairs GIT_CONFIG_COUNT counts.
-var GitRepoEnv = []string{ //nolint:gochecknoglobals // a fixed list, read by tests and Isolate
+var GitRepoEnv = []string{ //nolint:gochecknoglobals // a fixed list, read by tests and isolate
 	"GIT_ALTERNATE_OBJECT_DIRECTORIES",
 	"GIT_CONFIG",
 	"GIT_CONFIG_PARAMETERS",
@@ -83,7 +83,7 @@ type Repo struct{ GitDir, WorkTree string }
 
 // RealRepos is every repository a test could write into by accident: the one git would open from
 // the working directory with the inherited environment (the repository a hook runs for, when
-// GIT_DIR is set), and the one holding the working directory. It reads them before Isolate, and
+// GIT_DIR is set), and the one holding the working directory. It reads them before isolate, and
 // answers none where git is missing or the directory is in no repository.
 func RealRepos(ctx context.Context) []Repo {
 	var out []Repo

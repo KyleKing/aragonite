@@ -77,9 +77,9 @@ func DetachedBranchLabel(shortHash string) string {
 	return "(" + shortHash + ")"
 }
 
-// IsDetachedBranch reports whether label came from DetachedBranchLabel, so
+// isDetachedBranch reports whether label came from DetachedBranchLabel, so
 // views can say "detached" rather than treating the commit as a branch name.
-func IsDetachedBranch(label string) bool {
+func isDetachedBranch(label string) bool {
 	return len(label) > 2 && strings.HasPrefix(label, "(") && strings.HasSuffix(label, ")")
 }
 
@@ -117,7 +117,7 @@ type RepoSummary struct {
 // IsDetached reports whether the repo's HEAD points at a commit rather than a
 // branch.
 func (r RepoSummary) IsDetached() bool {
-	return IsDetachedBranch(r.Branch)
+	return isDetachedBranch(r.Branch)
 }
 
 // DirtyLabel names why IsDirty is true, since uncommitted files and unpushed

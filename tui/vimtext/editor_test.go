@@ -42,10 +42,6 @@ func TestEdit_RoundTrip(t *testing.T) {
 			t.Setenv("VISUAL", stub(t, c.script))
 			t.Setenv("EDITOR", "false")
 
-			if got := vimtext.Editor(); !strings.HasSuffix(got, "editor") {
-				t.Fatalf("Editor is %q", got)
-			}
-
 			cmd, done, err := vimtext.EditCmd("id", "draft", "vimtext-*.md")
 			if err != nil {
 				t.Fatal(err)

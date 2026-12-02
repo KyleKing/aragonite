@@ -38,7 +38,7 @@ Principles 2–10 and 12 of the spec stand. Changes:
   family meaning writes, publishes, or is a gesture every screen shares:
   `u` undo · `ctrl+r` redo · `ctrl+l` reload · `␣` tick · `v`/`V` visual range · `Y` yank · `K` inspect ·
   `a` abandon · `S` split · `P` publish · `i` insert prose · prefixes `g z ] [ \ - b`.
-  aragonite enforces it (`keys.Reserved()`, checked by `Disagreements` regardless of context overlap).
+  aragonite enforces it (`keys.Unreserved`, checked by `Disagreements` regardless of context overlap).
   Keys outside the list may still mean different things in different tools (P1 as before), which is how
   `R`, `e`, `x`, `d`, `c`, `s` stay as they are (§2, class 1).
 - **P7 (sharpened): `␣` is one concept, "tick the item at point".** A tick is a per-item mark drawn in the
@@ -125,7 +125,7 @@ Class **3** = drift since the spec (the spec decided it, the code did not follow
 | `z` bare | prefix | prefix | prefix (review); **hide finished lane** (lists) | prefix | **2** minor (P6) | O-3 optional: `za` on the lane heading |
 | `gc` | — | — | call graph (review); **clean finished reviews** (reviews list) | `calls` | **2** minor (`g` is go-to, not verbs) | O-3 optional: `:clean` |
 | `tab` | next pane | next pane | next decision | switch-pane | 1 (spec exception) | keep |
-| `ctrl+o` | jump back | — | jump back; expand tool calls (agent pane) | jump-back | 1 (pane-local) | keep |
+| `ctrl+o` | jump back | — | jump back | jump-back | 1 | keep |
 
 Count: 14 class-2 rows (11 in second-look, all outside the spec's scope), 6 class-3 rows (4 second-look §3.3,
 jojo file-list `␣`, jj-diff browse `␣`), the rest class 1.
@@ -176,12 +176,12 @@ Nothing on jojo's log, dock, or outline footer changes: `a`, `S`, `P`, `␣` alr
 
 | # | Change | API |
 |---|---|---|
-| A-1 | One tick on `␣`, three kinds: read (View), select (Select, Split), check (Log, List), all in group `GroupMark` with the kind as the footer word. `DiffView` carries the read tick; a tool adds the other kinds it has and drops its own `␣` binding | `TickKind`, `TickRead`/`TickSelect`/`TickCheck`, `Tick(kind)`, `Ticks()`, `IsTick`, `ActionSelect`, `ActionCheck`, `GroupMark` |
-| A-2 | The P1b list as data; `Disagreements` reports a tool binding a reserved key to another action **regardless of context overlap**, and `RequireReserved` checks a whole merged keymap | `Reservation{Keys, Meaning, Actions, Under}`, `Reserved()`, `Unreserved(bindings)`, `RequireReserved(t, km)` |
-| A-3 | A moved key answers "`<old>` moved to `<new>` (`<word>`)" for one release, naming the new key as the keymap binds it (so a rebind is what the notice teaches). It is hidden from the legend, the which-key panel, and the palette, and exempt from the reservations | `Moves` (old sequence → action), `Moves.Bindings()`, `Moved(seq, action)`, `MovedAction`, `IsMoved`, `Keymap.Move(action)`, `Keymap.WithMoves(gate)`, `GroupMoved`, `Binding.To` |
+| A-1 | One tick on `␣`, three kinds: read (View), select (Select, Split), check (Log, List), all in group `GroupMark` with the kind as the footer word. `DiffView` carries the read tick; a tool adds the other kinds it has and drops its own `␣` binding | `TickKind`, `TickRead`/`TickSelect`/`TickCheck`, `Tick(kind)`, `Ticks()`, `ActionSelect`, `ActionCheck`, `GroupMark` |
+| A-2 | The P1b list as data; `Disagreements` reports a tool binding a reserved key to another action **regardless of context overlap**, and `RequireReserved` checks a whole merged keymap | `Reservation{Keys, Meaning, Actions, Under}`, `Unreserved(bindings)`, `RequireReserved(t, km)` |
+| A-3 | A moved key answers "`<old>` moved to `<new>` (`<word>`)" for one release, naming the new key as the keymap binds it (so a rebind is what the notice teaches). It is hidden from the legend, the which-key panel, and the palette, and exempt from the reservations | `Moves` (old sequence → action), `Moves.Bindings()`, `Moved(seq, action)`, `MovedAction`, `Keymap.Move(action)`, `Keymap.WithMoves(gate)`, `GroupMoved`, `Binding.To` |
 | A-4 | The family verbs on reserved keys, as one opt-in table, and the queue object for list screens | `Verbs()`: `insert` (`i`), `publish` (`P`), `branches` (`b b`), `branch-delete` (`b d`), `info` (`g i`); `ObjQueue` (`]q`/`[q`, `Contexts: List`), `Object.Contexts` |
 
-`Reserved()` admits these actions on each key, and nothing else on any screen:
+The reserved table admits these actions on each key, and nothing else on any screen:
 
 | Key | Meaning | Actions allowed | Chords under it |
 |---|---|---|---|

@@ -61,3 +61,15 @@ var DetectRemoteProtocol = detectRemoteProtocol
 
 // ParseConfigList exposes the unexported parseConfigList helper to black-box tests.
 var ParseConfigList = parseConfigList
+
+// BranchCacheKey exposes branchCacheKey to black-box tests.
+var BranchCacheKey = branchCacheKey
+
+// CommitCacheKey exposes commitCacheKey to black-box tests.
+var CommitCacheKey = commitCacheKey
+
+// IsDetachedBranch exposes isDetachedBranch to black-box tests.
+var IsDetachedBranch = isDetachedBranch
+
+// ParsePatch exposes parsePatch to black-box tests.
+var ParsePatch = parsePatch

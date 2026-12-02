@@ -45,13 +45,13 @@ func PRListCacheKey(repoPath, remoteID, upstream string) string {
 	return cache.RemoteScope(repoPath, remoteID) + "\x00" + upstream + ":all_prs"
 }
 
-// PRDetailCacheKey builds the cache key for one pull request's full detail.
-func PRDetailCacheKey(repoPath, remoteID string, prNumber int) string {
+// prDetailCacheKey builds the cache key for one pull request's full detail.
+func prDetailCacheKey(repoPath, remoteID string, prNumber int) string {
 	return cache.RemoteScope(repoPath, remoteID) + "\x00pr:" + strconv.Itoa(prNumber)
 }
 
-// MergedPRHeadsCacheKey builds the cache key for a remote's merged-PR head map.
-func MergedPRHeadsCacheKey(repoPath, remoteID string) string {
+// mergedPRHeadsCacheKey builds the cache key for a remote's merged-PR head map.
+func mergedPRHeadsCacheKey(repoPath, remoteID string) string {
 	return cache.RemoteScope(repoPath, remoteID) + "\x00merged_pr_heads"
 }
 
@@ -229,7 +229,7 @@ func parseTime(value string) time.Time {
 
 // GetPRDetail returns the full detail for a single pull request, using the cache when fresh.
 func GetPRDetail(ctx context.Context, repoPath, remoteID string, prNumber int) (*forge.PRDetail, error) {
-	cacheKey := PRDetailCacheKey(repoPath, remoteID, prNumber)
+	cacheKey := prDetailCacheKey(repoPath, remoteID, prNumber)
 	if cached, ok := PRDetailCache.Get(cacheKey, vcs.Stamp(repoPath)); ok {
 		return cached, nil
 	}
@@ -488,25 +488,15 @@ func latestActivity(comments []prComment, reviews []prReview) *forge.PRActivity 
 	return &latest
 }
 
-// GetPRCount returns the number of open pull requests for the repo, using the cache when fresh.
-func GetPRCount(ctx context.Context, repoPath, remoteID, upstream string) (int, error) {
-	prs, err := GetPRsForRepo(ctx, repoPath, remoteID, upstream)
-	if err != nil {
-		return 0, err
-	}
-
-	return len(prs), nil
-}
-
 type mergedPRHead struct {
 	HeadRefName string `json:"headRefName"`
 	HeadRefOid  string `json:"headRefOid"`
 }
 
-// CachedMergedPRHeads returns the cached merged-PR head map for the remote, if
+// cachedMergedPRHeads returns the cached merged-PR head map for the remote, if
 // any, without invoking gh.
-func CachedMergedPRHeads(repoPath, remoteID string) (map[string]string, bool) {
-	key := MergedPRHeadsCacheKey(repoPath, remoteID)
+func cachedMergedPRHeads(repoPath, remoteID string) (map[string]string, bool) {
+	key := mergedPRHeadsCacheKey(repoPath, remoteID)
 
 	return cache.Persisted(MergedPRHeadsCache, remoteID, key, vcs.Stamp(repoPath))
 }
@@ -516,7 +506,7 @@ func CachedMergedPRHeads(repoPath, remoteID string) (map[string]string, bool) {
 // squash-merged: `git branch --merged` won't catch it because the squash commit differs from the
 // branch's own tip.
 func GetMergedPRHeads(ctx context.Context, repoPath, remoteID string) (map[string]string, error) {
-	if cached, ok := CachedMergedPRHeads(repoPath, remoteID); ok {
+	if cached, ok := cachedMergedPRHeads(repoPath, remoteID); ok {
 		return cached, nil
 	}
 
@@ -538,7 +528,7 @@ func GetMergedPRHeads(ctx context.Context, repoPath, remoteID string) (map[strin
 		heads[pr.HeadRefName] = pr.HeadRefOid
 	}
 
-	cache.Persist(MergedPRHeadsCache, remoteID, MergedPRHeadsCacheKey(repoPath, remoteID),
+	cache.Persist(MergedPRHeadsCache, remoteID, mergedPRHeadsCacheKey(repoPath, remoteID),
 		vcs.Stamp(repoPath), heads)
 
 	return heads, nil

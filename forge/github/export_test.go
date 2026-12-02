@@ -15,3 +15,15 @@ type StatusCheck = statusCheck
 // PRListPages exposes how many `gh pr list` pages one repo's list costs, so a
 // black-box test can assert the invocation count without hardcoding it.
 const PRListPages = prListPages
+
+// CachedMergedPRHeads exposes cachedMergedPRHeads to black-box tests.
+var CachedMergedPRHeads = cachedMergedPRHeads
+
+// DefaultBranchCICacheKey exposes defaultBranchCICacheKey to black-box tests.
+var DefaultBranchCICacheKey = defaultBranchCICacheKey
+
+// LatestPerWorkflow exposes latestPerWorkflow to black-box tests.
+var LatestPerWorkflow = latestPerWorkflow
+
+// MergedPRHeadsCacheKey exposes mergedPRHeadsCacheKey to black-box tests.
+var MergedPRHeadsCacheKey = mergedPRHeadsCacheKey

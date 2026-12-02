@@ -2,11 +2,7 @@ package github
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
-	"strconv"
 	"strings"
-	"time"
 
 	"github.com/kyleking/aragonite/cache"
 	"github.com/kyleking/aragonite/forge"
@@ -18,22 +14,17 @@ import (
 // query rather than to scroll.
 const SearchLimit = 50
 
-// searchFields are what a fleet-wide search can report. It runs against
-// GitHub's search index rather than against one repository, so there is no
-// check rollup and no head ref in the answer.
-const searchFields = "number,title,url,repository,author,state,isDraft,updatedAt"
-
-// PRSearchCacheKey scopes a search result by where it ran. A fleet search has
+// prSearchCacheKey scopes a search result by where it ran. A fleet search has
 // no repository of its own, so it keys on the query alone and every repo in
 // the fleet shares the one answer.
-func PRSearchCacheKey(scope, query string) string {
+func prSearchCacheKey(scope, query string) string {
 	return "pr_search\x00" + scope + "\x00" + query
 }
 
 // SearchPRsInRepo runs a saved view's query against one repository, returning
 // the same shape the repo's own list does, checks included.
 func SearchPRsInRepo(ctx context.Context, repoPath, remoteID, query string) ([]forge.PullRequest, error) {
-	key := PRSearchCacheKey(cache.RemoteScope(repoPath, remoteID), query)
+	key := prSearchCacheKey(cache.RemoteScope(repoPath, remoteID), query)
 	if cached, ok := PRSearchCache.Get(key, vcs.Stamp(repoPath)); ok {
 		return cached, nil
 	}
@@ -48,73 +39,6 @@ func SearchPRsInRepo(ctx context.Context, repoPath, remoteID, query string) ([]f
 	PRSearchCache.Set(key, vcs.Stamp(repoPath), found)
 
 	return found, nil
-}
-
-// SearchPRsEverywhere runs a saved view's query across every repository the
-// search reaches, which is what makes a view like review-requested:@me worth
-// having. Rows carry their repository and lack the per-check detail a
-// repo-scoped read has, since the search index does not report it.
-func SearchPRsEverywhere(ctx context.Context, repoPath, query string) ([]forge.PullRequest, error) {
-	key := PRSearchCacheKey("fleet", query)
-	if cached, ok := PRSearchCache.Get(key, cache.NoStamp); ok {
-		return cached, nil
-	}
-
-	args := append([]string{"search", "prs"},
-		FleetSearchArgs(query, "--json", searchFields, "--limit", strconv.Itoa(SearchLimit))...)
-
-	out, err := runGH(ctx, repoPath, vcs.GetGitHubEnv(repoPath), args...)
-	if err != nil {
-		return nil, err
-	}
-
-	found, err := parseSearchResults(out)
-	if err != nil {
-		return nil, err
-	}
-
-	PRSearchCache.Set(key, cache.NoStamp, found)
-
-	return found, nil
-}
-
-func parseSearchResults(out []byte) ([]forge.PullRequest, error) {
-	//nolint:tagliatelle // gh speaks camelCase, and these tags name its fields
-	var results []struct {
-		UpdatedAt  time.Time `json:"updatedAt"`
-		Title      string    `json:"title"`
-		URL        string    `json:"url"`
-		State      string    `json:"state"`
-		Repository struct {
-			NameWithOwner string `json:"nameWithOwner"`
-		} `json:"repository"`
-		Author struct {
-			Login string `json:"login"`
-		} `json:"author"`
-		Number  int  `json:"number"`
-		IsDraft bool `json:"isDraft"`
-	}
-
-	if err := json.Unmarshal(out, &results); err != nil {
-		return nil, fmt.Errorf("parsing gh search prs output: %w", err)
-	}
-
-	prs := make([]forge.PullRequest, 0, len(results))
-	for i := range results {
-		r := &results[i]
-		prs = append(prs, forge.PullRequest{
-			Number:    r.Number,
-			Title:     r.Title,
-			URL:       r.URL,
-			State:     strings.ToUpper(r.State),
-			IsDraft:   r.IsDraft,
-			Repo:      r.Repository.NameWithOwner,
-			Author:    r.Author.Login,
-			UpdatedAt: r.UpdatedAt,
-		})
-	}
-
-	return prs, nil
 }
 
 // FleetSearchArgs turns a saved view's query into the arguments gh search prs

@@ -440,25 +440,6 @@ func TestRuleFillsExactlyTheWidth(t *testing.T) {
 	}
 }
 
-func TestMeasureReturnsTheWidestCellPerKey(t *testing.T) {
-	t.Parallel()
-
-	rows := [][]table.Cell{
-		{{Text: "short"}, {Text: "⬆️"}, {Text: "x"}},
-		{{Text: han(2)}, {Text: "ab"}},
-		{{Text: "mid"}},
-	}
-
-	got := table.Measure(rows, []string{"a", "b", "c", "unfilled"})
-	want := map[string]int{"a": 8, "b": 2, "c": 1, "unfilled": 0}
-
-	for key, w := range want {
-		if got[key] != w {
-			t.Errorf("Measure[%q] = %d, want %d", key, got[key], w)
-		}
-	}
-}
-
 func TestScrollWindowKeepsTheSelectionInsideAHalfOpenRange(t *testing.T) {
 	t.Parallel()
 

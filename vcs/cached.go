@@ -21,28 +21,28 @@ var (
 	CommitCache = cache.NewRegistered[[]CommitInfo](defaultTTL)
 )
 
-// BranchCacheKey builds the branch list cache key for a checkout.
-func BranchCacheKey(repoPath string) string {
+// branchCacheKey builds the branch list cache key for a checkout.
+func branchCacheKey(repoPath string) string {
 	return repoPath + "\x00branches"
 }
 
-// CommitCacheKey builds the commit log cache key for a checkout, keyed by depth
+// commitCacheKey builds the commit log cache key for a checkout, keyed by depth
 // because a deeper log is a different value.
-func CommitCacheKey(repoPath string, count int) string {
+func commitCacheKey(repoPath string, count int) string {
 	return repoPath + "\x00commits:" + strconv.Itoa(count)
 }
 
 // cachedBranchList serves the checkout's branch list while the stamp proves it
 // unchanged, however long ago it was read.
 func cachedBranchList(repoPath string, read func() ([]BranchInfo, error)) ([]BranchInfo, error) {
-	return stamped(BranchCache, BranchCacheKey(repoPath), repoPath, read)
+	return stamped(BranchCache, branchCacheKey(repoPath), repoPath, read)
 }
 
 // cachedCommitLog serves the checkout's commit log under the same rule.
 func cachedCommitLog(
 	repoPath string, count int, read func() ([]CommitInfo, error),
 ) ([]CommitInfo, error) {
-	return stamped(CommitCache, CommitCacheKey(repoPath, count), repoPath, read)
+	return stamped(CommitCache, commitCacheKey(repoPath, count), repoPath, read)
 }
 
 // stamped reads through cache c, skipping it entirely for a checkout that

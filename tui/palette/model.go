@@ -80,9 +80,6 @@ type Model struct {
 // Option configures New.
 type Option func(*Model)
 
-// WithLayout fixes the layout rather than choosing by width.
-func WithLayout(l Layout) Option { return func(m *Model) { m.layout = l } }
-
 // WithClock replaces time.Now, which ages recent entries.
 func WithClock(now func() time.Time) Option { return func(m *Model) { m.now = now } }
 

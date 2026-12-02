@@ -1,7 +1,5 @@
 package keys
 
-import "slices"
-
 // GroupMark is the legend group every tick is filed under, whatever its kind.
 const GroupMark = "Mark"
 
@@ -63,6 +61,3 @@ func Ticks() []Binding {
 
 	return out
 }
-
-// IsTick reports whether action is one of the tick kinds, which is what space may press.
-func IsTick(action string) bool { return slices.Contains(tickKinds(), TickKind(action)) }

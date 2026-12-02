@@ -466,23 +466,6 @@ func RowCells(l Layout, cells []Cell, face lipgloss.Style) string {
 	return strings.Join(parts, "")
 }
 
-// Measure returns the widest cell per key across rows, in display cells. A
-// row's cells are in the order of keys, and a short row leaves the rest alone.
-func Measure(rows [][]Cell, keys []string) map[string]int {
-	widest := make(map[string]int, len(keys))
-	for _, key := range keys {
-		widest[key] = 0
-	}
-
-	for _, row := range rows {
-		for i := range min(len(row), len(keys)) {
-			widest[keys[i]] = max(widest[keys[i]], lipgloss.Width(row[i].Text))
-		}
-	}
-
-	return widest
-}
-
 // RuleGlyph draws the line of a Rule.
 const RuleGlyph = "─"
 

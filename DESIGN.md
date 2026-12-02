@@ -53,8 +53,8 @@ Three properties hold across that graph:
 
 ## Rendering without a vocabulary
 
-A palette is generic and style names are an application's vocabulary. `PROpenStyle` <!-- slop-strata:ignore x/stale-prose an example of an application's own style names -->
-and `NotesBadgeStyle` mean something to one dashboard and nothing here, so the split <!-- slop-strata:ignore x/stale-prose an example of an application's own style names -->
+A palette is generic and style names are an application's vocabulary. `PROpenStyle`
+and `NotesBadgeStyle` mean something to one dashboard and nothing here, so the split
 runs between them: `tui/theme` ships the Catppuccin and Ink flavors and the
 terminal-background detection, and each consumer keeps its own named styles built
 from a palette.

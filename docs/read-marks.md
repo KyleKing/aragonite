@@ -29,8 +29,8 @@ changes no id. `seen`'s tests pin that against marks second-look v0.57.3 wrote.
 
 ### The store
 
-Open one `*seen.Store` in `cmd/jojo/main.go` and pass it as `model.Options.Reads`. A `*Store` <!-- slop-strata:ignore x/stale-prose names jojo identifiers -->
-satisfies `model.ReadState` as it is, because `Unread(scope, hunkID string) bool` is the seam's <!-- slop-strata:ignore x/stale-prose names jojo identifiers -->
+Open one `*seen.Store` in `cmd/jojo/main.go` and pass it as `model.Options.Reads`. A `*Store`
+satisfies `model.ReadState` as it is, because `Unread(scope, hunkID string) bool` is the seam's
 signature with plain strings.
 
 ```go
@@ -40,7 +40,7 @@ reads := seen.Open(dir)
 model.New(ctx, client, skin, root, *revset, model.Options{Reads: reads, ...})
 ```
 
-`repoStore` is the repository's store rather than the workspace root, since every workspace of one <!-- slop-strata:ignore x/stale-prose names jojo identifiers -->
+`repoStore` is the repository's store rather than the workspace root, since every workspace of one
 repository shares its change ids and so should share marks. For the main workspace that is
 `<root>/.jj/repo`, a directory; in a secondary workspace `.jj/repo` is a file holding the path to
 the main one. Read it when it is a file and use the directory otherwise.
@@ -51,7 +51,7 @@ change (a squash, a split) is filed under that change and reads as unread there;
 honest answer, because nobody read it as part of that change.
 
 Writing needs one more method than the seam has. Declare it where it is consumed, next to
-`ReadState`, and keep `noReads` satisfying both: <!-- slop-strata:ignore x/stale-prose names jojo identifiers -->
+`ReadState`, and keep `noReads` satisfying both:
 
 ```go
 // ReadMarker records marks. *seen.Store implements it.
@@ -66,7 +66,7 @@ before returning the closure) and send back a message with the error and what to
 
 ### Hunks
 
-Replace `readmark.Hunks(text)` with `seen.Parse([]byte(text))` in `loadDock` and keep <!-- slop-strata:ignore x/stale-prose names jojo identifiers -->
+Replace `readmark.Hunks(text)` with `seen.Parse([]byte(text))` in `loadDock` and keep
 `readmark.Strip` for drawing. `dockLoadedMsg.hunks` becomes `[]seen.Ref`; the dock needs the map
 from a line's `(path, hunk)` to its id, which `Ref.Path` and `Ref.Hunk` give (`diff.Line.Hunk`
 numbers hunks across the whole diff from 1, the same as `Ref.Hunk`).
@@ -80,7 +80,7 @@ everything hidden.
 - On a hunk: `read := reads.Unread(change, id)` and `Mark(change, read, live, id)`, so the key
   toggles. Say `hunk read` / `hunk unread` in the status line
 - On a file heading: every id of that file. Mark them all read unless all are already read, then
-  all unread (second-look's rule, `allRead`) <!-- slop-strata:ignore x/stale-prose names jojo identifiers -->
+  all unread (second-look's rule, `allRead`)
 - In the outline (`I`), `␣` on a chapter marks the whole change. It needs the change's hunks; when
   the dock has not read that change yet, read its diff first in the same command
 
@@ -107,7 +107,7 @@ the empty card (`tui/empty`) saying the change is read, with `U` to show everyth
 
 ### Counts
 
-`noteRead` already sums `reads.Unread` into a `readmark.Strip`. With a `*seen.Store` in hand the <!-- slop-strata:ignore x/stale-prose names jojo identifiers -->
+`noteRead` already sums `reads.Unread` into a `readmark.Strip`. With a `*seen.Store` in hand the
 same numbers come from `set.Count(live)` and `len(live)`, and `set.Files(live)` gives per-file
 `Read`/`Total` for the dock's file list in one pass.
 

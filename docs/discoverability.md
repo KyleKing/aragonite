@@ -174,14 +174,14 @@ Readers that predate these lines skip them.
 
 ## Per tool
 
-**jj-diff**: drop `ActionPalette` from `unsupported`; gates from `selectionAllowed` and <!-- slop-strata:ignore x/stale-prose names jj-diff and second-look code -->
-`hasCurrentHunk`; `?` becomes the palette in browse mode over `km.Bound(ctx)` (its help overlay <!-- slop-strata:ignore x/stale-prose names jj-diff and second-look code -->
-goes); the trail wraps `internal/jj` and `writes.go`'s notice uses `trail.Echo`; the empty state <!-- slop-strata:ignore x/stale-prose names jj-diff and second-look code -->
+**jj-diff**: drop `ActionPalette` from `unsupported`; gates from `selectionAllowed` and
+`hasCurrentHunk`; `?` becomes the palette in browse mode over `km.Bound(ctx)` (its help overlay
+goes); the trail wraps `internal/jj` and `writes.go`'s notice uses `trail.Echo`; the empty state
 `view.go:40` becomes an `empty.Card` naming the revision and suggesting `-r @-`; jj-diff starts
 recording keyusage under its own app name, or under jojo's with a `jj-diff/` context prefix when
 embedded.
 
 **jojo**: adopt `tui/keys` first (keymap.md step 3). Then `internal/components/palette` is replaced
-by `tui/palette` (Run mode), `help.go`'s legend by Browse mode, `Binding.Cmd` moves into the <!-- slop-strata:ignore x/stale-prose names jj-diff and second-look code -->
-`About` map, `rowHints` becomes coach rules (the what-next table in the design), the `!` buffer and <!-- slop-strata:ignore x/stale-prose names jj-diff and second-look code -->
+by `tui/palette` (Run mode), `help.go`'s legend by Browse mode, `Binding.Cmd` moves into the
+`About` map, `rowHints` becomes coach rules (the what-next table in the design), the `!` buffer and
 statusbar echo come from the trail, and an empty revset draws an `empty.Card`.

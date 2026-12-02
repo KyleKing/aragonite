@@ -1,13 +1,13 @@
 # Keymap v2: one meaning per key across jojo, jj-diff and second-look
 
 The canonical spec for the family keymap. `tui/keys` implements the aragonite half (§3.4) and its
-tests enforce the principles below; each tool's `TestKeymap_AgreesWithShared` enforces the rest <!-- slop-strata:ignore x/stale-prose names jojo, jj-diff, and second-look files and tests -->
+tests enforce the principles below; each tool's `TestKeymap_AgreesWithShared` enforces the rest
 through `keys.Disagreements` and `keys.RequireReserved`. Decided 2026-11-25; §6 records the
 decisions and the options.
 
-Baseline audited: jojo `0e1ffec` (`internal/components/help/bindings.go`, `keymap.go`, `internal/model/chrome.go`, <!-- slop-strata:ignore x/stale-prose names jojo, jj-diff, and second-look files and tests -->
-`files.go`), jj-diff `03ed384` (`internal/model/keymap.go`), second-look `1c79a11` (`internal/tui/keymap.go`, `card.go`, <!-- slop-strata:ignore x/stale-prose names jojo, jj-diff, and second-look files and tests -->
-`view.go`, `listview.go`, `model.go`, `cmd/second-look/{inbox,threads,reviews}screen.go`, `run.go`), aragonite `5d91098` <!-- slop-strata:ignore x/stale-prose names jojo, jj-diff, and second-look files and tests -->
+Baseline audited: jojo `0e1ffec` (`internal/components/help/bindings.go`, `keymap.go`, `internal/model/chrome.go`,
+`files.go`), jj-diff `03ed384` (`internal/model/keymap.go`), second-look `1c79a11` (`internal/tui/keymap.go`, `card.go`,
+`view.go`, `listview.go`, `model.go`, `cmd/second-look/{inbox,threads,reviews}screen.go`, `run.go`), aragonite `5d91098`
 (`tui/keys`: `Global`, `DiffView`, `SplitColumns`, `ConflictPicks`, `Flags`, `Objects`).
 Prior resolution: the v1 keymap spec (2026-11-24) and the later proposal `key-consistency.md` (dogfood finding 21),
 neither kept in a repository; v2 supersedes both. "The spec" below means v1.
@@ -71,8 +71,8 @@ Principles 2–10 and 12 of the spec stand. Changes:
   half-typed operator or count goes back to plain normal mode, and only esc in plain normal mode cancels
   the field, handing the caller the text to keep as a draft or drop. Inside a field vim's keys win over
   the family's reservations, since the field has the keyboard: `u` and `ctrl+r` are the field's own undo
-  and redo, `v`/`V` its own visual modes, and `Y` is `y$` as in nvim, not yank-to-clipboard (`WithClipboard`
-  copies every yank over OSC 52 instead). `ctrl+e` hands the text to `$EDITOR` and takes it back, keeping
+  and redo, `v`/`V` its own visual modes, and `Y` is `y$` as in nvim, not yank-to-clipboard.
+  `ctrl+e` hands the text to `$EDITOR` and takes it back, keeping
   the draft if the editor fails; `ctrl+c` is never the field's, so it still quits. A tool or user setting
   can turn the layer off (`WithVim(false)`): the same `⏎`, `ctrl+j`, and esc, with esc cancelling from the
   start, which makes the footer `⏎ save · ctrl+j new line · esc cancel`. A one-line field (a bookmark name)
@@ -151,7 +151,7 @@ jojo file-list `␣`, jj-diff browse `␣`), the rest class 1.
 | S-13 | `ctrl+r` restage / refresh → **`ctrl+l`** | all screens | spec §3.3 (class 3). Also the three list screens, which the spec missed | `ctrl+r` stays an alias one release with a notice (S has no redo yet) |
 | S-14 | `y`/`Y` scroll → dropped; **`Y`** = yank `path:line` | review, lists | spec §3.3 (class 3) | scrolling stays on `ctrl+e/y`, `shift+↑/↓` |
 | S-15 | `u`/`U` next/prev row needing a look → **`]u`/`[u`** (`n`/`N` repeat); bare `]`/`[` queue → **`]q`/`[q`** | inbox, queue, reviews | P3 and the family's unread object | moved notices |
-| S-16 | merge a `[]keys.Binding` mirror of `defaultKeyMap()` and run `keys.Disagreements` and `keys.RequireReserved` in `TestKeymap_AgreesWithShared` | — | root cause of every class-3 row: S is the one tool no test checks | — | <!-- slop-strata:ignore x/stale-prose names jojo, jj-diff, and second-look files and tests -->
+| S-16 | merge a `[]keys.Binding` mirror of `defaultKeyMap()` and run `keys.Disagreements` and `keys.RequireReserved` in `TestKeymap_AgreesWithShared` | — | root cause of every class-3 row: S is the one tool no test checks | — |
 
 Result inside S: `r` = ready, `t` = todo, `x` = skip, `R` = resolve, `m` = state, `A` = ask, `i` = insert prose,
 `e` = edit prose, `P` = publish, `b` = branch. Every review verb has one key on every S screen.
@@ -311,7 +311,7 @@ The two options, decided with D1–D3 by the doc's own lean:
 
 1. aragonite: A-1..A-4 (one minor). This turns every remaining disagreement into a failing test downstream.
 2. second-look: S-16 first (the test goes red), then S-1..S-15 in one release with `keys.Moved` notices; README
-   keys table, `helpTree`, welcome card, and `demo/*.tape` recordings in the same change (the tapes press `a` <!-- slop-strata:ignore x/stale-prose names jojo, jj-diff, and second-look files and tests -->
+   keys table, `helpTree`, welcome card, and `demo/*.tape` recordings in the same change (the tapes press `a`
    and `S`).
 3. jj-diff: D-1 (after D2).
 4. jojo: J-1 (after D3).

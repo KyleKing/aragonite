@@ -83,7 +83,7 @@ func TestAnUnknownGrammarYieldsNothing(t *testing.T) {
 }
 
 // BenchmarkLinesOneLine is dominated by resolving the grammar from the file name when that is
-// not remembered, which used to walk every lexer's globs on every call.
+// not remembered.
 func BenchmarkLinesOneLine(b *testing.B) {
 	src := []string{"func f() int { return 1 }"}
 

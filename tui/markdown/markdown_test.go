@@ -82,6 +82,11 @@ func TestRender_DrawsEachBlockAsText(t *testing.T) {
 				"Updates github.com/alecthomas/chroma/v2 from 2.23.0 to\n2.27.0\n" +
 				"▸ Release notes (4 lines hidden)",
 		},
+		{
+			name: "a details block with nothing inside names no hidden lines",
+			body: "<details>\n<summary>Empty</summary>\n</details>",
+			want: "▸ Empty",
+		},
 		{name: "headings drop their hashes", body: "## What changed\ntext", want: "What changed\ntext"},
 		{
 			name: "list items take a bullet and keep their nesting",

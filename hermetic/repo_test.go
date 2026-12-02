@@ -96,6 +96,33 @@ func TestRepoState_ReadsWhatATestCouldWrite(t *testing.T) {
 	}
 }
 
+// A linked work tree shares its config with the repository it was added from, so a write there is a
+// change to the linked one too, and the main repository has no shared config to read apart from its own.
+func TestRepoState_ReadsTheSharedConfigOfALinkedWorkTree(t *testing.T) {
+	t.Parallel()
+
+	requireGit(t)
+
+	trunk := scratchRepo(t)
+	linked := filepath.Join(t.TempDir(), "linked")
+	git(t, trunk, nil, "worktree", "add", "--quiet", linked)
+
+	mainRepo := hermetic.Repo{GitDir: filepath.Join(trunk, ".git"), WorkTree: trunk}
+	if _, ok := mainRepo.State(t.Context())["common config"]; ok {
+		t.Error("the main repository reads a common config apart from its own")
+	}
+
+	gitDir := filepath.Join(trunk, ".git", "worktrees", "linked")
+	repo := hermetic.Repo{GitDir: gitDir, WorkTree: linked}
+	before := repo.State(t.Context())
+
+	git(t, trunk, nil, "config", "core.example", "changed")
+
+	if parts := before.Changed(repo.State(t.Context())); !slices.Equal(parts, []string{"common config"}) {
+		t.Errorf("a write to the shared config reads as a change to %q, want the common config", parts)
+	}
+}
+
 // A test binary run from a git hook inherits GIT_DIR, GIT_WORK_TREE, and GIT_INDEX_FILE naming
 // the repository being pushed. Its fixtures commit in temp directories of their own and leave that
 // repository as it was, where without Main the same fixture writes into it.

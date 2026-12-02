@@ -154,12 +154,33 @@ func checkReport(t *testing.T, u keyusage.Usage, km keyusage.Keymap, start time.
 		t.Fatal(err)
 	}
 
-	for _, want := range []string{
-		"never used (3)", "m r", "pressed with nothing bound", "m q", "one key, different meanings (1)",
-	} {
-		if !strings.Contains(out.String(), want) {
-			t.Errorf("report lacks %q:\n%s", want, out.String())
-		}
+	const want = `
+never used (3)
+  review  F    fixme
+  review  m r  ready
+  review  r    ready verdict
+
+not used since 2026-11-01 (3)
+  review  G    1  2026-10-31  bottom
+  review  m x  1  2026-11-01  skip
+  queue   r    1  2026-11-01  reply
+
+pressed with nothing bound (4)
+  review  s    2
+  queue   x    1
+  review  m q  1
+  review  z    1
+
+one key, different meanings (1)
+  r  queue   1  reply
+     review  0  ready verdict
+
+contexts with no keymap (1)
+  elsewhere  1
+`
+
+	if out.String() != want {
+		t.Errorf("report:\n%s\nwant:\n%s", out.String(), want)
 	}
 }
 

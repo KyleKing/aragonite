@@ -166,11 +166,20 @@ func TestClicksLandOnWhatRenderDrew(t *testing.T) {
 	}
 
 	for _, c := range []struct {
-		x, tab int
-		ok     bool
-	}{{20, 0, true}, {29, 0, true}, {34, 1, true}, {32, 0, false}, {5, 0, false}} {
-		if tab, ok := frame.TabAt(s, f, width, c.x, 0); ok != c.ok || (ok && tab != c.tab) {
-			t.Errorf("TabAt(x=%d) = %d, %v, want %d, %v", c.x, tab, ok, c.tab, c.ok)
+		x, y, tab int
+		ok        bool
+	}{
+		{20, 0, 0, true},
+		{29, 0, 0, true},
+		{34, 0, 1, true},
+		{32, 0, 0, false},
+		{5, 0, 0, false},
+		{20, 1, 0, false},
+		{34, 1, 0, false},
+		{20, -1, 0, false},
+	} {
+		if tab, ok := frame.TabAt(s, f, width, c.x, c.y); ok != c.ok || (ok && tab != c.tab) {
+			t.Errorf("TabAt(x=%d, y=%d) = %d, %v, want %d, %v", c.x, c.y, tab, ok, c.tab, c.ok)
 		}
 	}
 }

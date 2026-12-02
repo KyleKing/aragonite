@@ -1,3 +1,9 @@
+## v1.36.2 (2026-12-02)
+
+### Refactor
+
+- **cache**: drop a loop variable copy modernize made redundant
+
 ## v1.36.1 (2026-12-02)
 
 ### Refactor

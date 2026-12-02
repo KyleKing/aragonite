@@ -1,13 +1,17 @@
 package keyhint_test
 
 import (
+	"bytes"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
 
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/kyleking/aragonite/tui/framecheck"
 	"github.com/kyleking/aragonite/tui/keyhint"
 )
 
@@ -233,6 +237,7 @@ func TestPanel_AlignsKeysAndCountsAndFitsTheWidth(t *testing.T) {
 			t.Parallel()
 
 			got := keyhint.Panel(s, hints, tc.width)
+			framecheck.Require(t, tc.name, strings.Join(got, "\n"), framecheck.MaxWidth(max(tc.width, 0)))
 			if tc.want == nil {
 				for _, l := range got {
 					if w := lipgloss.Width(l); w > tc.width {
@@ -267,5 +272,314 @@ func TestFreshDrawsKeyApart(t *testing.T) {
 		}
 
 		seen[got] = level
+	}
+}
+
+func TestWhy_DrawnAfterAnOffRow(t *testing.T) {
+	t.Parallel()
+
+	h := keyhint.Hint{Key: "x", What: "resolve", Off: true, Why: "@ has no conflict"}
+
+	for name, lines := range map[string][]string{
+		"Help":   keyhint.Help(plain, []keyhint.Hint{h}, 60),
+		"Column": keyhint.Column(plain, []keyhint.Hint{h}, 60),
+		"Panel":  keyhint.Panel(keyhint.PanelStyles{Styles: plain}, []keyhint.Hint{h}, 60),
+	} {
+		if !strings.Contains(strings.Join(lines, "\n"), "resolve · @ has no conflict") {
+			t.Errorf("%s = %q, want the reason after the description", name, lines)
+		}
+	}
+
+	on := h
+	on.Off = false
+
+	if got := strings.Join(keyhint.Help(plain, []keyhint.Hint{on}, 60), ""); strings.Contains(got, "conflict") {
+		t.Errorf("Help draws Why on a row that is not Off: %q", got)
+	}
+}
+
+func TestSuggest_UsesSuggestFaceOnlyWhenSet(t *testing.T) {
+	t.Parallel()
+
+	s := plain
+	s.Bare = true
+	s.Suggest = lipgloss.NewStyle().Underline(true)
+
+	h := keyhint.Hint{Key: "d", What: "describe", Suggest: true}
+
+	if got := keyhint.One(s, h); strings.Contains(got, "\x1b[4") {
+		t.Errorf("One drew the Suggest face without Suggesting: %q", got)
+	}
+
+	s.Suggesting = true
+	if got := keyhint.One(s, h); got == keyhint.One(plain, keyhint.Hint{Key: "d", What: "describe"}) {
+		t.Errorf("One ignored Suggest: %q", got)
+	}
+}
+
+// footerHints is a footer's worth of hints, more than 80 cells hold.
+func footerHints() []keyhint.Hint {
+	return []keyhint.Hint{
+		{Key: "?", What: "help", Pin: true},
+		{Key: ":", What: "commands", Pin: true},
+		{Key: "d", What: "describe", Priority: 5},
+		{Key: "n", What: "new", Priority: 5},
+		{Key: "s", What: "squash", Priority: 4},
+		{Key: "S", What: "split", Priority: 3},
+		{Key: "r", What: "rebase", Priority: 4},
+		{Key: "a", What: "abandon", Priority: 2},
+		{Key: "e", What: "edit", Priority: 3},
+		{Key: "b", What: "bookmark", Priority: 2},
+		{Key: "u", What: "undo", Priority: 1},
+		{Key: "p", What: "push", Priority: 1, Off: true},
+		{Key: "f", What: "fetch", Priority: 1},
+		{Key: "/", What: "search"},
+	}
+}
+
+func colored() keyhint.Styles {
+	return keyhint.Styles{
+		Key:  lipgloss.NewStyle().Foreground(lipgloss.Color("#8aadf4")).Bold(true),
+		Text: lipgloss.NewStyle().Foreground(lipgloss.Color("#a5adcb")),
+		Off:  lipgloss.NewStyle().Foreground(lipgloss.Color("#6e738d")),
+	}
+}
+
+// BenchmarkFit is a footer shed to 80 cells, which a tool draws per frame.
+func BenchmarkFit(b *testing.B) {
+	s, hints := colored(), footerHints()
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		_ = keyhint.Fit(s, hints, 80)
+	}
+}
+
+func TestFit_MatchesSheddingOneAtATime(t *testing.T) {
+	t.Parallel()
+
+	s, hints := colored(), footerHints()
+	for width := range 140 {
+		got := keyhint.Fit(s, hints, width)
+
+		kept := slices.Clone(hints)
+		want := ""
+		if width > 0 {
+			want = ansi.Truncate(slowFit(s, kept, width), width, "")
+		}
+
+		if got != want {
+			t.Fatalf("width %d:\n got %q\nwant %q", width, ansi.Strip(got), ansi.Strip(want))
+		}
+	}
+}
+
+// slowFit is the definition Fit keeps: render the whole line, shed the hint
+// Fit would shed, and measure again.
+func slowFit(s keyhint.Styles, hints []keyhint.Hint, width int) string {
+	for {
+		line := keyhint.Line(s, hints)
+		if len(hints) <= 1 || lipgloss.Width(line) <= width {
+			return line
+		}
+
+		hints = slices.Delete(hints, victim(hints), victim(hints)+1)
+	}
+}
+
+// victim restates Fit's shedding order: off before on, then the lowest
+// priority, then the later of two equals, and a pinned hint last of all.
+func victim(hints []keyhint.Hint) int {
+	v := 0
+
+	for i, h := range hints {
+		cur := hints[v]
+		if cur.Pin != h.Pin {
+			if cur.Pin {
+				v = i
+			}
+
+			continue
+		}
+
+		if (h.Off && !cur.Off) || (h.Off == cur.Off && h.Priority <= cur.Priority) {
+			v = i
+		}
+	}
+
+	return v
+}
+
+func TestMemo_DrawsOncePerKey(t *testing.T) {
+	t.Parallel()
+
+	var (
+		m     keyhint.Memo[[2]int]
+		draws int
+	)
+
+	draw := func() string { draws++; return "line" }
+
+	for _, k := range [][2]int{{1, 80}, {1, 80}, {2, 80}, {2, 80}, {1, 80}} {
+		if got := m.Line(k, draw); got != "line" {
+			t.Fatalf("Line = %q", got)
+		}
+	}
+
+	if draws != 3 {
+		t.Errorf("drew %d times, want 3 (one per change of key)", draws)
+	}
+
+	m.Reset()
+	m.Line([2]int{1, 80}, draw)
+
+	if draws != 4 {
+		t.Errorf("Reset did not empty the memo: %d draws", draws)
+	}
+}
+
+// BenchmarkMemo is a footer redrawn with its key unchanged.
+func BenchmarkMemo(b *testing.B) {
+	s, hints := colored(), footerHints()
+
+	var m keyhint.Memo[int]
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		_ = m.Line(1, func() string { return keyhint.Fit(s, hints, 80) })
+	}
+}
+
+// holes reports each unstyled cell that sits between two styled ones in s, as
+// a terminal would draw it: a hint drawn on a band shows such a cell as a gap
+// in the band.
+func holes(s string) []int {
+	var (
+		styled  bool
+		cells   []bool
+		inSeq   bool
+		seq     strings.Builder
+		escaped bool
+	)
+
+	for _, r := range s {
+		switch {
+		case escaped:
+			escaped = false
+			inSeq = r == '['
+
+			seq.Reset()
+		case inSeq:
+			if r < 0x40 || r > 0x7e {
+				seq.WriteRune(r)
+
+				continue
+			}
+
+			inSeq = false
+
+			if r == 'm' {
+				p := seq.String()
+				styled = p != "" && p != "0"
+			}
+		case r == '\x1b':
+			escaped = true
+		default:
+			cells = append(cells, styled)
+		}
+	}
+
+	first, last := slices.Index(cells, true), -1
+	for i, on := range cells {
+		if on {
+			last = i
+		}
+	}
+
+	var out []int
+
+	for i := first + 1; i < last && first >= 0; i++ {
+		if !cells[i] {
+			out = append(out, i)
+		}
+	}
+
+	return out
+}
+
+// A hint drawn on a band (a background in its faces, or reverse video where
+// the profile has no color) is one run: the cell between its key and its word
+// carries the band like the rest, in every profile a terminal may downsample
+// it to.
+func TestHint_NoHoleBetweenKeyAndWordOnABand(t *testing.T) {
+	t.Parallel()
+
+	band := lipgloss.Color("#363a4f")
+	colored := keyhint.Styles{
+		Key:  lipgloss.NewStyle().Background(band).Foreground(lipgloss.Color("#8aadf4")).Bold(true),
+		Text: lipgloss.NewStyle().Background(band).Foreground(lipgloss.Color("#cad3f5")),
+	}
+	reversed := keyhint.Styles{
+		Key:  lipgloss.NewStyle().Reverse(true).Bold(true),
+		Text: lipgloss.NewStyle().Reverse(true),
+	}
+
+	hints := []keyhint.Hint{
+		{Key: "enter", What: "review"},
+		{Key: "C", What: "check out", Fresh: 3},
+		{Key: "tab", What: "switch"},
+		{Key: "x", What: "go"},
+	}
+
+	profiles := []struct {
+		name    string
+		styles  keyhint.Styles
+		profile colorprofile.Profile
+	}{
+		{"truecolor", colored, colorprofile.TrueColor},
+		{"256 colors", colored, colorprofile.ANSI256},
+		{"16 colors", colored, colorprofile.ANSI},
+		{"16 colors reversed", reversed, colorprofile.ANSI},
+		{"NO_COLOR reversed", reversed, colorprofile.Ascii},
+	}
+
+	for _, p := range profiles {
+		for _, bare := range []bool{true, false} {
+			for _, h := range hints {
+				t.Run(fmt.Sprintf("%s/bare=%t/%s", p.name, bare, h.Key), func(t *testing.T) {
+					t.Parallel()
+
+					s := p.styles
+					s.Bare = bare
+
+					var b bytes.Buffer
+
+					w := &colorprofile.Writer{Forward: &b, Profile: p.profile}
+					if _, err := w.WriteString(keyhint.One(s, h)); err != nil {
+						t.Fatal(err)
+					}
+
+					if got := holes(b.String()); len(got) > 0 {
+						t.Errorf("cells %v of %q are unstyled between styled runs: %q",
+							got, ansi.Strip(b.String()), b.String())
+					}
+				})
+			}
+		}
+	}
+}
+
+func TestBare_AKeyWithNoWordIsTheKeyAlone(t *testing.T) {
+	t.Parallel()
+
+	s := plain
+	s.Bare = true
+
+	for _, h := range []keyhint.Hint{{Key: "q"}, {Key: "q", Off: true}} {
+		if got := keyhint.One(s, h); got != "q" {
+			t.Errorf("One(%+v) = %q, want the key alone", h, got)
+		}
 	}
 }

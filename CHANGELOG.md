@@ -1,3 +1,268 @@
+## v1.36.0 (2026-11-25)
+
+### Feat
+
+- **vimtext**: add a vim-modal text field for prose typed in place
+
+## v1.35.1 (2026-11-25)
+
+### Fix
+
+- **pane**: close the emulator only after the pump and input copy return
+
+## v1.35.0 (2026-11-25)
+
+### Feat
+
+- **icons**: draw Nerd icons by default in terminals that bundle them
+
+### Fix
+
+- **keyhint**: fill the cell between a hint's key and its word
+
+## v1.34.2 (2026-11-25)
+
+### Fix
+
+- **deps**: update to my_go_template v0.24.4
+
+## v1.34.1 (2026-11-25)
+
+### Fix
+
+- **hermetic**: turn off git auto maintenance in the isolated home
+
+## v1.34.0 (2026-11-25)
+
+### Feat
+
+- **launch**: start a program without losing the first key typed
+
+### Fix
+
+- **coach**: concurrent ledger saves each succeed
+
+## v1.33.0 (2026-11-25)
+
+### Feat
+
+- **keys**: reserved family keys, the space tick, moved-key notices, and the review verbs
+
+## v1.32.0 (2026-11-25)
+
+### Feat
+
+- **seen**: OpenJJ, Store.Union, and Set.Include for marks shared across tools
+- **framecheck**: Graph lets a revision graph's lines join its node glyphs
+
+### Fix
+
+- **coach**: a key that dismisses the welcome card no longer also acts
+
+### Perf
+
+- **skin**: benchmark the per-row and per-frame faces, and say to share one Skin
+- **keyhint**: Fit draws each hint once, and Memo keeps an unchanged footer
+
+## v1.31.1 (2026-11-24)
+
+### Fix
+
+- **hermetic**: unset git's repository variables and fail a run that changes the real repository
+
+## v1.31.0 (2026-11-24)
+
+### Feat
+
+- **coach**: a first-run welcome card of starter keys from the tool's keymap
+
+## v1.30.0 (2026-11-24)
+
+### Feat
+
+- **hermetic**: run a test binary in a home of its own and fail a run that reaches the real one
+- **seen**: migrate marks filed under a prefix of a scope
+
+## v1.29.0 (2026-11-24)
+
+### Feat
+
+- **seen**: resolve a jj workspace to its repository store
+
+## v1.28.0 (2026-11-24)
+
+### Feat
+
+- **seen**: read marks shared across tools
+
+## v1.27.1 (2026-11-24)
+
+### Fix
+
+- **deps**: bubbletea v2.1.2
+
+## v1.27.0 (2026-11-24)
+
+### Feat
+
+- **palette**: SetSkin, so the palette follows a restyle
+
+## v1.26.2 (2026-11-24)
+
+### Fix
+
+- **palette**: explain a key as its column shows it
+
+## v1.26.1 (2026-11-24)
+
+### Fix
+
+- **skin**: On, a cell on a tool's own row face under the selection policy
+
+## v1.26.0 (2026-11-24)
+
+### Feat
+
+- **tui**: a capped palette key column and a clean 16-color selected row
+- **framecheck**: a Viewport option for a scrolled body between fixed rows
+
+## v1.25.2 (2026-11-24)
+
+### Fix
+
+- **theme**: keep a diff sign's hue in 256 colors
+
+## v1.25.1 (2026-11-24)
+
+### Fix
+
+- **glyph**: settle a colored circle or square to its shape
+
+## v1.25.0 (2026-11-24)
+
+### Feat
+
+- **tui**: a glyph width policy, unicode icons by default, and settled content
+
+## v1.24.3 (2026-11-24)
+
+### Fix
+
+- **palette**: keep keys whole, give blank right cells to descriptions, and rank an exact name first
+
+## v1.24.2 (2026-11-24)
+
+### Fix
+
+- **skin**: sit a file's heading a ramp step under a changed line's wash
+
+## v1.24.1 (2026-11-24)
+
+### Fix
+
+- **theme**: honor COLORTERM=truecolor inside tmux when detecting the profile
+
+## v1.24.0 (2026-11-24)
+
+### Feat
+
+- **tui**: fit every background to the color profile, and lint frames for alignment
+
+## v1.23.5 (2026-11-24)
+
+### Fix
+
+- **coach**: give the band's word column room for a two-word action
+- **palette**: mark a chord's objects off when the chord itself is
+
+## v1.23.4 (2026-11-24)
+
+### Fix
+
+- **palette**: draw no right column when no row has a count or a recent run
+
+## v1.23.3 (2026-11-24)
+
+### Fix
+
+- **palette**: let a tool set the layout after building the palette
+
+## v1.23.2 (2026-11-24)
+
+### Fix
+
+- **palette**: draw an off entry's reason beside its description
+
+## v1.23.1 (2026-11-24)
+
+### Fix
+
+- **coach**: arm the idle timer only when a tip could come, and name keys without a keymap
+- **palette**: read a legend's labels as the keys they name, and page like the screen
+
+## v1.23.0 (2026-11-24)
+
+### Feat
+
+- **empty**: say what is empty, why, and the keys out
+- **coach**: suggest the next step and tip unused keys, rarely
+- **trail**: log each external command a tool runs, copyable as a shell line
+- **palette**: one palette for `:` and the `?` legend, with an explainer pane
+- **keyusage**: log the action that ran and the presses a screen refused
+- **keys**: gate an action with the reason it cannot run here
+- **fuzzy**: score a query against text as a ranked subsequence
+
+## v1.22.1 (2026-11-24)
+
+### Fix
+
+- **keys**: word the column moves short enough for an 80-column legend
+
+## v1.22.0 (2026-11-24)
+
+### Feat
+
+- **keys**: add the split columns and conflict viewer tables
+
+## v1.21.0 (2026-11-24)
+
+### Feat
+
+- **keys**: share one key vocabulary across jojo, jj-diff, and second-look
+
+## v1.20.3 (2026-11-24)
+
+### Perf
+
+- **diff**: pair lines for mechanical hunks only when a hunk could be one
+
+## v1.20.2 (2026-11-24)
+
+### Perf
+
+- **diff**: fold mechanical hunks in one pass without building a Replacer per line
+- **overview**: draw the track, the thumb, and each stock mark once per bar
+
+## v1.20.1 (2026-11-24)
+
+### Perf
+
+- **pen**: draw a lipgloss style without running its renderer per run
+- **highlight**: lex in the background, resolve grammars once, and lex both sides at once
+
+## v1.20.0 (2026-11-23)
+
+### Feat
+
+- **icons**: add Nerd Font file and state icons with a unicode fallback
+- **skin**: share diff faces, a file band, and labeled-rule headings
+- **overview**: add a typed overview track for a frame's right edge
+- **diff**: add AlignRun to lay a change run out side by side
+
+### Fix
+
+- **diff**: keep short lines from anchoring the line pairing
+
 ## v1.19.0 (2026-11-15)
 
 ### Feat

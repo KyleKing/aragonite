@@ -88,7 +88,7 @@ func TestRender_DrawsEachBlockAsText(t *testing.T) {
 			body: "- top\n    - nested",
 			want: "• top\n    • nested",
 		},
-		{name: "task boxes survive as boxes", body: "- [x] done\n- [ ] todo", want: "☑ done\n☐ todo"},
+		{name: "task boxes survive as boxes", body: "- [x] done\n- [ ] todo", want: "☒ done\n☐ todo"},
 		{
 			name: "links keep the label and drop the target",
 			body: "see [the docs](https://example.com/docs) for more",

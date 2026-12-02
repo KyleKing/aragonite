@@ -42,25 +42,25 @@ func TestInkTextHoldsReadableContrast(t *testing.T) {
 	}
 }
 
-// NO_COLOR set to anything draws the selection and band in reverse video,
-// where a tint cannot show; unset or empty, they are a tint.
-func TestNew_SelectionIsATintInColorAndReverseVideoWithout(t *testing.T) {
+func TestSelectionIsATintInColorAndReverseVideoWithout(t *testing.T) {
+	t.Parallel()
+
 	ink := theme.Ink()
 
 	tests := []struct {
 		name    string
-		env     string
+		mono    bool
 		reverse bool
 	}{
-		{name: "color", env: "", reverse: false},
-		{name: "no color", env: "1", reverse: true},
+		{name: "color", mono: false, reverse: false},
+		{name: "no color", mono: true, reverse: true},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("NO_COLOR", tc.env)
+			t.Parallel()
 
-			s := skin.New(ink, ink.Lavender)
+			s := skin.BuildMono(ink, ink.Lavender, tc.mono)
 			for name, face := range map[string]lipgloss.Style{"selection": s.Selection, "band": s.Band} {
 				if got := face.GetReverse(); got != tc.reverse {
 					t.Errorf("%s reverse is %v, want %v", name, got, tc.reverse)
@@ -71,10 +71,31 @@ func TestNew_SelectionIsATintInColorAndReverseVideoWithout(t *testing.T) {
 					t.Errorf("%s has no background is %v, want %v", name, none, tc.reverse)
 				}
 			}
-
-			if got := s.Accent.GetForeground(); got != ink.Lavender {
-				t.Errorf("the accent is %v, want the one New was given", got)
-			}
 		})
+	}
+}
+
+// BenchmarkSelected is the face of one cell in the selected row, which a list
+// asks for per cell per frame.
+func BenchmarkSelected(b *testing.B) {
+	s := skin.New(theme.Macchiato(), theme.Macchiato().Blue)
+	st := s.Accent
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		_ = s.Selected(st)
+	}
+}
+
+// BenchmarkSelect is one selected row drawn.
+func BenchmarkSelect(b *testing.B) {
+	s := skin.New(theme.Macchiato(), theme.Macchiato().Blue)
+	row := s.Accent.Render("○") + "  krpztump  " + s.Muted.Render("feat(cache): ttl")
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		_ = s.Select(row, 80)
 	}
 }

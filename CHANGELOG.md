@@ -1,3 +1,9 @@
+## v1.36.1 (2026-12-02)
+
+### Refactor
+
+- apply modernize fixes for the template's new lint rule
+
 ## v1.36.0 (2026-11-25)
 
 ### Feat

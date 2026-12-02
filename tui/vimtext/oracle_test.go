@@ -21,6 +21,15 @@ silent! set cpoptions+=_
 nnoremap Y y$
 `
 
+// failInCI makes a missing vim a failure where CI would otherwise check none of the cases.
+func failInCI(t *testing.T) {
+	t.Helper()
+
+	if os.Getenv("CI") != "" {
+		t.Fatal("vim is not installed, so no oracle case is compared")
+	}
+}
+
 // The oracle is vim, run headless on a script. Neovim answers `d%` on an unmatched bracket and
 // undo after an insert differently from vim, so every nvim found is skipped by name rather
 // than compared against.
@@ -35,9 +44,11 @@ func oracle(t *testing.T) (string, []string) {
 		//nolint:errcheck,gosec // names the version of the nvim found above
 		out, _ := exec.CommandContext(t.Context(), bin, "--version").Output()
 		first, _, _ := strings.Cut(string(out), "\n")
+		failInCI(t)
 		t.Skipf("vim is not installed, and %s answers d%% and u differently from it", first)
 	}
 
+	failInCI(t)
 	t.Skip("vim is not installed to compare against")
 
 	return "", nil

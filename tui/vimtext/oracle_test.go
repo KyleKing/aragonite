@@ -21,7 +21,7 @@ silent! set cpoptions+=_
 nnoremap Y y$
 `
 
-// oracle is vim, run headless on a script. nvim answers `d%` on an unmatched bracket and
+// The oracle is vim, run headless on a script. Neovim answers `d%` on an unmatched bracket and
 // undo after an insert differently from vim, so every nvim found is skipped by name rather
 // than compared against.
 func oracle(t *testing.T) (string, []string) {
@@ -32,7 +32,8 @@ func oracle(t *testing.T) (string, []string) {
 	}
 
 	if bin, err := exec.LookPath("nvim"); err == nil {
-		out, _ := exec.CommandContext(t.Context(), bin, "--version").Output() //nolint:errcheck // only names the version
+		//nolint:errcheck,gosec // names the version of the nvim found above
+		out, _ := exec.CommandContext(t.Context(), bin, "--version").Output()
 		first, _, _ := strings.Cut(string(out), "\n")
 		t.Skipf("vim is not installed, and %s answers d%% and u differently from it", first)
 	}

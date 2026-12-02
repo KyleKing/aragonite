@@ -168,7 +168,12 @@ func TestRun_FailsARunThatChangesTheRepository(t *testing.T) {
 		t.Fatalf("the run passed after writing core.worktree into %s\n%s", scratch, out)
 	}
 
-	if want := "changed the real repository " + filepath.Join(scratch, ".git"); !strings.Contains(out, want) ||
+	resolved, err := filepath.EvalSymlinks(scratch)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if want := "changed the real repository " + filepath.Join(resolved, ".git"); !strings.Contains(out, want) ||
 		!strings.Contains(out, "config") {
 		t.Errorf("the failure does not say %q naming config:\n%s", want, out)
 	}

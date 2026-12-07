@@ -2,6 +2,22 @@
 description = "Run benchmarks"
 run = "go test -bench=. -benchmem -run=^$ ./..."
 
+# Go trims its build cache by age only. Fuzz corpora sit outside the two-character
+# directories, and `go clean -cache` keeps them, so they don't count to the cap.
+[tasks."cache:cap"]
+description = "Wipe the shared Go build cache once it exceeds 20 GB"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+cache=$(go env GOCACHE)
+[ -d "$cache/00" ] || exit 0
+kb=$(du -sk "$cache"/?? | awk '{sum += $1} END {print sum}')
+if [ "$kb" -gt $((20 * 1024 * 1024)) ]; then
+  echo "Go build cache is $((kb / 1024 / 1024)) GB (cap 20 GB); cleaning"
+  go clean -cache
+fi
+'''
+
 [tasks.build]
 description = "Build packages"
 run = "go build -v ./..."

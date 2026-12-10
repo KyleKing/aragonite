@@ -1,3 +1,9 @@
+## v1.38.0 (2026-12-10)
+
+### Feat
+
+- **tui**: add resume to redraw after SIGSTOP and SIGCONT
+
 ## v1.37.1 (2026-12-02)
 
 ### Fix

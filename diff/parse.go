@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Kinds of diff line, spelled the way the patch spells them.
@@ -350,9 +351,10 @@ func fileHeader(current *File, raw string) bool {
 
 // gitHeader reads the two paths off a "diff --git a/x b/y" line, which is the
 // only place a rename or a binary payload names the file it changed. A path
-// carrying a space is left to the --- and +++ lines, which quote it properly.
+// carrying a space is left to the --- and +++ lines, which quote it properly,
+// unless git quoted it here too.
 func gitHeader(s string) File {
-	fields := strings.Fields(s)
+	fields := headerFields(s)
 
 	const wantPaths = 2
 	if len(fields) != wantPaths {
@@ -375,12 +377,40 @@ func indexBlobs(s string) (string, string) {
 	return old, newBlob
 }
 
+// headerFields splits the paths of a "diff --git" line the way strings.Fields
+// does, except that a quoted path stays whole, so "a/x y" "b/x y" is two paths
+// rather than four.
+func headerFields(s string) []string {
+	var out []string
+
+	for s = strings.TrimLeftFunc(s, unicode.IsSpace); s != ""; s = strings.TrimLeftFunc(s, unicode.IsSpace) {
+		field := s
+		if end := strings.IndexFunc(s, unicode.IsSpace); end >= 0 {
+			field = s[:end]
+		}
+
+		if strings.HasPrefix(s, `"`) {
+			if quoted, err := strconv.QuotedPrefix(s); err == nil {
+				field = quoted
+			}
+		}
+
+		out = append(out, field)
+		s = s[len(field):]
+	}
+
+	return out
+}
+
 // headerPath strips the a/ or b/ prefix git writes and the trailing tab some
-// diff generators append. A /dev/null side yields the empty string.
+// diff generators append, and reads a path git quoted. A /dev/null side yields
+// the empty string.
 func headerPath(s string) string {
 	if tab := strings.IndexByte(s, '\t'); tab >= 0 {
 		s = s[:tab]
 	}
+
+	s = unquote(s)
 
 	if s == "/dev/null" {
 		return ""
@@ -388,6 +418,24 @@ func headerPath(s string) string {
 
 	if len(s) > 2 && (s[:2] == "a/" || s[:2] == "b/") {
 		return s[2:]
+	}
+
+	return s
+}
+
+// unquote reads a path git wrote in C-style quotes, which it does for a path
+// holding a double quote, a backslash, a control character, or (under
+// core.quotePath, the default, and on every GitHub diff) any byte outside
+// ASCII, spelling that byte in octal: "a/caf\303\251.txt" is a/café.txt. Go's
+// own escapes are a superset of git's, so strconv reads them. A path that is
+// not quoted, or does not unquote, is kept as written.
+func unquote(s string) string {
+	if !strings.HasPrefix(s, `"`) {
+		return s
+	}
+
+	if path, err := strconv.Unquote(s); err == nil {
+		return path
 	}
 
 	return s

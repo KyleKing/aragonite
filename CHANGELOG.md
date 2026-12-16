@@ -1,3 +1,13 @@
+## v1.39.0 (2026-12-16)
+
+### Feat
+
+- **framecheck**: accept tick tees on axis rulers
+
+### Fix
+
+- **vcs**: hash blobs in the repository's object format
+
 ## v1.38.0 (2026-12-10)
 
 ### Feat

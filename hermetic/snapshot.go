@@ -21,7 +21,8 @@ type stamp struct {
 type Snapshot map[string]stamp
 
 // Take snapshots paths, each a file or a directory walked whole. A missing path is recorded as
-// missing, so creating it reads as a change.
+// missing, so creating it reads as a change. A directory is recorded by its mode only, since its
+// times and size change with its entries, which are recorded themselves.
 func Take(paths ...string) Snapshot {
 	s := Snapshot{}
 
@@ -37,6 +38,12 @@ func Take(paths ...string) Snapshot {
 				return nil //nolint:nilerr // vanished between the listing and the stat
 			}
 
+			if d.IsDir() {
+				s[path] = stamp{mode: info.Mode()}
+
+				return nil
+			}
+
 			s[path] = stamp{mod: info.ModTime(), size: info.Size(), mode: info.Mode()}
 
 			return nil
@@ -44,6 +51,25 @@ func Take(paths ...string) Snapshot {
 	}
 
 	return s
+}
+
+// Without drops every path matching one of the filepath.Match globs.
+func (s Snapshot) Without(globs ...string) Snapshot {
+	out := Snapshot{}
+
+	for path, st := range s {
+		if !slices.ContainsFunc(globs, func(glob string) bool { return matches(glob, path) }) {
+			out[path] = st
+		}
+	}
+
+	return out
+}
+
+func matches(glob, path string) bool {
+	ok, _ := filepath.Match(glob, path) //nolint:errcheck // Run rejects a malformed glob before the walk
+
+	return ok
 }
 
 // Changed lists every path added, removed, or rewritten between s and after, sorted.

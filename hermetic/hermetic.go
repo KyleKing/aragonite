@@ -46,13 +46,23 @@ type Runner interface{ Run() int }
 type Option func(*settings)
 
 type settings struct {
-	apps []string
+	apps   []string
+	shared []string
 }
 
 // App guards a tool's own directories of the real account: its config, state, cache, and data
 // directories, each <xdg dir>/<name>. Pass the name the tool files its state under.
 func App(names ...string) Option {
 	return func(s *settings) { s.apps = append(s.apps, names...) }
+}
+
+// Shared exempts paths that other processes on the machine legitimately write during a run, such
+// as the database an installed copy of the tool updates from its own hooks. A pattern is a
+// filepath.Match glob, absolute or relative to each App directory (config, state, cache, and data),
+// so Shared("tk.db*") covers a SQLite file with its -wal and -shm. Everything else under the App
+// directories stays guarded, and a test must still never write to a shared path itself.
+func Shared(patterns ...string) Option {
+	return func(s *settings) { s.shared = append(s.shared, patterns...) }
 }
 
 // Main is a package's TestMain: it runs the tests in a home of their own and exits with their
@@ -86,7 +96,17 @@ func Run(m Runner, opts ...Option) int {
 	defer os.RemoveAll(root) //nolint:errcheck // a temp dir left behind is harmless
 
 	guarded := owner.Guarded(s.apps...)
-	before := Take(guarded...)
+	shared := owner.SharedGlobs(s.apps, s.shared)
+
+	for _, glob := range shared {
+		if _, err := filepath.Match(glob, ""); err != nil {
+			fmt.Fprintf(os.Stderr, "hermetic: Shared pattern %q: %v\n", glob, err)
+
+			return 1
+		}
+	}
+
+	before := Take(guarded...).Without(shared...)
 	repos := takeRepos(context.Background())
 
 	if err := isolate(root, owner); err != nil {
@@ -97,7 +117,7 @@ func Run(m Runner, opts ...Option) int {
 
 	code := m.Run()
 
-	if leaks := Leaks(before, Take(guarded...), owner.JJ, root); len(leaks) > 0 {
+	if leaks := Leaks(before, Take(guarded...).Without(shared...), owner.JJ, root); len(leaks) > 0 {
 		fmt.Fprintf(os.Stderr, "hermetic: the tests changed the real home, which they must never touch:\n  %s\n",
 			strings.Join(leaks, "\n  "))
 
@@ -189,6 +209,28 @@ func (p Paths) Guarded(apps ...string) []string {
 		out = append(out,
 			filepath.Join(p.Config, app), filepath.Join(p.State, app),
 			filepath.Join(p.Cache, app), filepath.Join(p.Data, app))
+	}
+
+	return out
+}
+
+// SharedGlobs resolves Shared patterns: an absolute one stays as is and a relative one is joined to
+// each of the apps' directories.
+func (p Paths) SharedGlobs(apps, patterns []string) []string {
+	var out []string
+
+	for _, pattern := range patterns {
+		if filepath.IsAbs(pattern) {
+			out = append(out, pattern)
+
+			continue
+		}
+
+		for _, app := range apps {
+			for _, dir := range []string{p.Config, p.State, p.Cache, p.Data} {
+				out = append(out, filepath.Join(dir, app, pattern))
+			}
+		}
 	}
 
 	return out

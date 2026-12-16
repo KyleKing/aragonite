@@ -125,6 +125,41 @@ func TestPaths_GuardedNamesTheAppsDirectories(t *testing.T) {
 	}
 }
 
+// A shared path, with its SQLite siblings, may change under the app's data directory while
+// anything else there still leaks.
+func TestShared_ExemptsOnlyTheNamedPaths(t *testing.T) {
+	t.Parallel()
+
+	data := t.TempDir()
+	p := hermetic.Paths{Data: data}
+	dir := filepath.Join(data, "tool")
+	write(t, filepath.Join(dir, "tool.db"), "a")
+	write(t, filepath.Join(dir, "keep.txt"), "a")
+
+	globs := p.SharedGlobs([]string{"tool"}, []string{"tool.db*"})
+	before := hermetic.Take(dir).Without(globs...)
+
+	write(t, filepath.Join(dir, "tool.db"), "bb")
+	write(t, filepath.Join(dir, "tool.db-wal"), "c")
+	write(t, filepath.Join(dir, "tool.db-shm"), "c")
+
+	if leaks := hermetic.Leaks(before, hermetic.Take(dir).Without(globs...), "", "/x"); len(leaks) != 0 {
+		t.Errorf("shared paths leak %q", leaks)
+	}
+
+	write(t, filepath.Join(dir, "new.db"), "c")
+
+	if leaks := hermetic.Leaks(before, hermetic.Take(dir).Without(globs...), "", "/x"); !slices.Equal(
+		leaks, []string{filepath.Join(dir, "new.db")}) {
+		t.Errorf("a new file leaks %q", leaks)
+	}
+
+	abs := filepath.Join(t.TempDir(), "x.db")
+	if got := p.SharedGlobs([]string{"tool"}, []string{abs}); !slices.Equal(got, []string{abs}) {
+		t.Errorf("an absolute pattern resolves to %q", got)
+	}
+}
+
 // A package with tests and no guard is named; a guarded one, testdata, and a nested module are not.
 func TestUnguarded(t *testing.T) {
 	t.Parallel()

@@ -1,3 +1,9 @@
+## v1.40.0 (2026-12-16)
+
+### Feat
+
+- **hermetic**: add Shared to exempt paths another process writes during a run
+
 ## v1.39.0 (2026-12-16)
 
 ### Feat

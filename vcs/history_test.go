@@ -420,8 +420,12 @@ func TestTreeAndBlobsAgainstRealGit(t *testing.T) {
 	if string(content) != "one\nTWO\nthree\n" {
 		t.Fatalf("f.txt = %q", content)
 	}
-	if got := vcs.BlobSHA(content); got != shaByPath["f.txt"] {
-		t.Fatalf("BlobSHA = %q, want %q", got, shaByPath["f.txt"])
+	format, err := ops.ObjectFormat(ctx, dir)
+	if err != nil {
+		t.Fatalf("ObjectFormat: %v", err)
+	}
+	if got := vcs.BlobSHAIn(format, content); got != shaByPath["f.txt"] {
+		t.Fatalf("BlobSHAIn(%s) = %q, want %q", format, got, shaByPath["f.txt"])
 	}
 
 	blobs, err := ops.BlobContents(ctx, dir,
@@ -459,6 +463,10 @@ func TestBlobReaderReadsAcrossCalls(t *testing.T) {
 		shaByPath[e.Path] = e.SHA
 	}
 
+	format, err := ops.ObjectFormat(t.Context(), dir)
+	if err != nil {
+		t.Fatalf("ObjectFormat: %v", err)
+	}
 	r, err := ops.OpenBlobReader(t.Context(), dir)
 	if err != nil {
 		t.Fatalf("OpenBlobReader: %v", err)
@@ -469,7 +477,7 @@ func TestBlobReaderReadsAcrossCalls(t *testing.T) {
 		if err != nil {
 			t.Fatalf("BlobReader.Read: %v", err)
 		}
-		if len(got) != 1 || vcs.BlobSHA(got[sha]) != sha {
+		if len(got) != 1 || vcs.BlobSHAIn(format, got[sha]) != sha {
 			t.Fatalf("BlobReader.Read(%s) = %v", sha, got)
 		}
 	}

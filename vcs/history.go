@@ -3,9 +3,11 @@ package vcs
 import (
 	"bufio"
 	"context"
-	"crypto/sha1" //nolint:gosec // git object ids are sha1 by definition, not a security choice
+	"crypto/sha1" //nolint:gosec // the sha1 object format hashes with sha1
+	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	stdhash "hash"
 	"io"
 	"iter"
 	"os/exec"
@@ -774,12 +776,50 @@ func isZeroSHA(sha string) bool {
 	return strings.Trim(sha, "0") == ""
 }
 
-// BlobSHA computes the git object id content would have as a blob, without
-// writing to any object database.
+// ObjectFormat names the hash algorithm a repository's object ids use.
+type ObjectFormat string
+
+// ObjectFormat values, as `git rev-parse --show-object-format` prints them.
+const (
+	FormatSHA1   ObjectFormat = "sha1"
+	FormatSHA256 ObjectFormat = "sha256"
+)
+
+// ObjectFormat reports the object format of the repository at repoPath.
+func (g *GitOperations) ObjectFormat(ctx context.Context, repoPath string) (ObjectFormat, error) {
+	out, err := g.runGitRaw(ctx, repoPath, "rev-parse", "--show-object-format")
+	if err != nil {
+		return "", err
+	}
+	format := ObjectFormat(strings.TrimSpace(out))
+	switch format {
+	case FormatSHA1, FormatSHA256:
+		return format, nil
+	default:
+		return "", fmt.Errorf("%w: object format %q", ErrUnexpectedOutput, format)
+	}
+}
+
+// BlobSHA computes the object id content would have as a blob in a sha1
+// repository. Use BlobSHAIn for a repository whose format is not known to be sha1.
 func BlobSHA(content []byte) string {
-	h := sha1.New()                                    //nolint:gosec // git object ids are sha1
+	return BlobSHAIn(FormatSHA1, content)
+}
+
+// BlobSHAIn computes the object id content would have as a blob in a repository
+// of the given format, without writing to any object database.
+func BlobSHAIn(format ObjectFormat, content []byte) string {
+	h := newHash(format)
 	_, _ = fmt.Fprintf(h, "blob %d\x00", len(content)) //nolint:errcheck // a hash never fails Write
 	h.Write(content)
 
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+func newHash(format ObjectFormat) stdhash.Hash {
+	if format == FormatSHA256 {
+		return sha256.New()
+	}
+
+	return sha1.New() //nolint:gosec // the sha1 object format hashes with sha1
 }

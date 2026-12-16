@@ -118,6 +118,34 @@ func checkCases() []checkCase {
 	}
 }
 
+// rulerCases are axis rows, whose tees tick a scale rather than join a box.
+func rulerCases() []checkCase {
+	return []checkCase{
+		{
+			name:  "a tick tee on an axis ruler",
+			frame: "────┬───────┬────┊───\n  0h      1h     now",
+			opts:  []framecheck.Option{framecheck.Rulers()},
+		},
+		{
+			name:  "an axis ruler without Rulers",
+			frame: "────┬───┬────\n  0h    1h",
+			want:  []string{"1:5 corner", "1:9 corner"},
+		},
+		{
+			name:  "a box edge keeps its tees strict under Rulers",
+			frame: "╭──┬──╮\n│     │\n╰─────╯",
+			opts:  []framecheck.Option{framecheck.Rulers()},
+			want:  []string{"1:4 corner"},
+		},
+		{
+			name:  "a tee beside a gap is no tick under Rulers",
+			frame: "──┬ ───",
+			opts:  []framecheck.Option{framecheck.Rulers()},
+			want:  []string{"1:3 corner"},
+		},
+	}
+}
+
 // viewportCases are frames with a scrolled body between a header and a footer.
 func viewportCases() []checkCase {
 	return []checkCase{
@@ -190,7 +218,7 @@ func graphCases() []checkCase {
 func TestCheck(t *testing.T) {
 	t.Parallel()
 
-	for _, tc := range slices.Concat(checkCases(), viewportCases(), graphCases()) {
+	for _, tc := range slices.Concat(checkCases(), rulerCases(), viewportCases(), graphCases()) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 

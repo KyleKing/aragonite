@@ -68,6 +68,7 @@ type options struct {
 	nodes    map[string]bool
 	view     *viewport
 	nerd     bool
+	rulers   bool
 	width    int
 	maxWidth int
 }
@@ -132,6 +133,12 @@ func Graph(extra ...string) Option {
 		}
 	}
 }
+
+// Rulers says a ┬ or ┴ with a rule on both sides is a tick on an axis, so its
+// vertical arm may point at text or space, as in `────┬───┬────`. A row with
+// any corner, ├, ┤, or ┼ is a box edge and keeps the strict Corner rule, as
+// does a tee with a gap beside it.
+func Rulers() Option { return func(o *options) { o.rulers = true } }
 
 // Nerd accepts private-use glyphs, for a frame drawn with the Nerd icon set a
 // reader opted into. Each one must still be drawn through icons.Glyph.Prefix,
@@ -332,6 +339,10 @@ func (g grid) corners(o options) []Fault {
 				continue
 			}
 
+			if o.rulers && g.axisTick(i, j) {
+				continue
+			}
+
 			loose := g.loose(i, j, arms)
 			if loose == "" {
 				continue
@@ -348,6 +359,28 @@ func (g grid) corners(o options) []Fault {
 	}
 
 	return faults
+}
+
+// axisTick reports a ┬ or ┴ at (row, col) with a rule on both sides, on a row
+// that holds no corner or side tee.
+func (g grid) axisTick(row, col int) bool {
+	const tee = left | right
+
+	if a := joins[g.at(row, col)]; a != down|tee && a != up|tee {
+		return false
+	}
+
+	if joins[g.at(row, col-1)]&right == 0 || joins[g.at(row, col+1)]&left == 0 {
+		return false
+	}
+
+	for _, c := range g.rows[row] {
+		if a, ok := joins[c.text]; ok && !a.straight() && a != down|tee && a != up|tee {
+			return false
+		}
+	}
+
+	return true
 }
 
 func first(s string) rune {

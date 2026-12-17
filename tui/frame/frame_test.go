@@ -265,10 +265,14 @@ func tabbed(strip bool) frame.Frame {
 }
 
 // The active tab and its count are drawn in the active faces and every other
-// tab in the idle ones, in either header. A header wider than the screen
-// keeps its tabs flush left rather than shifted by a gap.
+// tab in the idle ones, in either header, with a quiet count and the strip's
+// status as plain subtitle text. A header wider than the screen keeps its
+// tabs flush left rather than shifted by a gap.
 func TestRender_DrawsEachFaceWhereItBelongs(t *testing.T) {
 	t.Parallel()
+
+	quiet := tabbed(true)
+	quiet.Tabs = append(quiet.Tabs, frame.Tab{Label: "lg", Count: "5", Quiet: true})
 
 	tests := []struct {
 		name  string
@@ -278,13 +282,13 @@ func TestRender_DrawsEachFaceWhereItBelongs(t *testing.T) {
 	}{
 		{
 			name:  "strip",
-			f:     tabbed(true),
+			f:     quiet,
 			width: 60,
 			want: []string{
-				"T<gh>   T<in> A<12>   S<st> B<1>                        W<3>",
+				"T<gh>   T<in> A<12>   S<st> B<1>   S<lg> S<5>           W<3>",
 				"H<────────>C<━━━━━━━━━━━>H<────────────────────────────────────> M<n>",
 				"b",
-				"C<q>M< quit>                                             C<>",
+				"C<q>M< quit>                                             S<>",
 			},
 		},
 		{
@@ -321,7 +325,7 @@ func TestRender_DrawsEachFaceWhereItBelongs(t *testing.T) {
 		t.Errorf("a zero-width frame drew %q", got)
 	}
 
-	const footer = "C<q>M< quit>                                             C<>"
+	const footer = "C<q>M< quit>                                             S<>"
 	if got := frame.Render(taggedSkin(), tabbed(true), 60, 1); got != footer {
 		t.Errorf("a one-row frame drew %q, want only the footer %q", got, footer)
 	}

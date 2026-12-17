@@ -51,6 +51,9 @@ type Tab struct {
 	// Stale draws Count dim, for a number read off a snapshot that a refresh
 	// has not confirmed yet.
 	Stale bool
+	// Quiet draws Count as plain text rather than a chip, for a number that
+	// asks nothing of the reader, so the chips left stand for what does.
+	Quiet bool
 }
 
 // Frame is everything one screen puts around its body.
@@ -260,8 +263,11 @@ func clipSpans(spans []span, width int) []span {
 }
 
 func chip(s skin.Skin, t Tab) string {
-	if t.Count == "" {
+	switch {
+	case t.Count == "":
 		return ""
+	case t.Quiet:
+		return " " + s.Subtitle.Render(t.Count)
 	}
 
 	face := s.Badge
@@ -322,7 +328,12 @@ func footer(s skin.Skin, f Frame, width int) string {
 		pinned += len(gap)
 	}
 
-	status := s.Accent.Render(wordTruncate(f.Status, min(width/statusShare, width-pinned-len(gap))))
+	statusFace := s.Accent
+	if f.Strip {
+		statusFace = s.Subtitle
+	}
+
+	status := statusFace.Render(wordTruncate(f.Status, min(width/statusShare, width-pinned-len(gap))))
 
 	room := width - lipgloss.Width(status)
 	if status != "" {

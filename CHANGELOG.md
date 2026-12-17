@@ -1,3 +1,9 @@
+## v1.41.0 (2026-12-17)
+
+### Feat
+
+- **frame**: add Tab.Quiet for a plain count and draw the strip footer's status in subtitle
+
 ## v1.40.0 (2026-12-16)
 
 ### Feat

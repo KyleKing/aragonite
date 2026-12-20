@@ -1,3 +1,10 @@
+## v1.42.0 (2026-12-20)
+
+### Feat
+
+- **transcript**: add ReadRecord for the facts a session index keeps
+- **transcript**: add the Claude Code transcript reader lifted from wavez
+
 ## v1.41.0 (2026-12-17)
 
 ### Feat

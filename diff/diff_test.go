@@ -236,6 +236,63 @@ new mode 100755
 	}
 }
 
+// git quotes a path holding a byte outside ASCII, a double quote, or a
+// backslash, in C style with octal bytes, and GitHub's pull request diffs are
+// written that way. The path is the file's real name, which is the one a
+// review comment posts with.
+func TestParse_QuotedPaths(t *testing.T) {
+	t.Parallel()
+
+	patch := `diff --git "a/docs/tags/\343\202\242/index.html" "b/docs/tags/\343\202\242/index.html"
+index 1111111..2222222 100644
+--- "a/docs/tags/\343\202\242/index.html"
++++ "b/docs/tags/\343\202\242/index.html"
+@@ -1,2 +1,2 @@
+ <title>タグ</title>
+-<p>old</p>
++<p>new</p>
+diff --git "a/images/caf\303\251 menu.png" "b/images/caf\303\251 menu.png"
+new file mode 100644
+Binary files /dev/null and "b/images/caf\303\251 menu.png" differ
+diff --git a/notes/plain.md "b/notes/r\303\251sum\303\251.md"
+similarity index 100%
+rename from notes/plain.md
+rename to "notes/r\303\251sum\303\251.md"
+diff --git "a/say \"hi\".txt" "b/say \"hi\".txt"
+index 3333333..4444444 100644
+--- "a/say \"hi\".txt"
++++ "b/say \"hi\".txt"
+@@ -1 +1 @@
+-hi
++hello
+`
+
+	want := []struct {
+		old  string
+		path string
+	}{
+		{"docs/tags/ア/index.html", "docs/tags/ア/index.html"},
+		{"images/café menu.png", "images/café menu.png"},
+		{"notes/plain.md", "notes/résumé.md"},
+		{`say "hi".txt`, `say "hi".txt`},
+	}
+
+	d := diff.Parse([]byte(patch))
+	if len(d.Files) != len(want) {
+		t.Fatalf("parsed %d files, want %d", len(d.Files), len(want))
+	}
+
+	for i, w := range want {
+		if d.Files[i].OldPath != w.old || d.Files[i].NewPath != w.path {
+			t.Errorf("file %d = %q -> %q, want %q -> %q", i, d.Files[i].OldPath, d.Files[i].NewPath, w.old, w.path)
+		}
+	}
+
+	if got, ok := d.Anchor("docs/tags/ア/index.html", diff.SideRight, 2); !ok || got != "<p>new</p>" {
+		t.Errorf("Anchor on the unquoted path = (%q, %v), want (%q, true)", got, ok, "<p>new</p>")
+	}
+}
+
 // The index line names the object each side's content is, which is what a
 // blob-keyed cache keys its answer by.
 func TestParse_IndexBlobs(t *testing.T) {

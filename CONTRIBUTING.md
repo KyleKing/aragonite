@@ -60,13 +60,13 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 
 Git hooks run automatically via hk on commit and push.
 
+The maintainer works trunk-based on `main`: no feature branches and no pull requests for personal projects. Commit small Conventional Commits straight to `main` and push, which also cuts a release (see Releases). Contributors other than the maintainer fork the repository and open a pull request instead of pushing to `main`.
+
 
 
 ## Releases
 
-```bash
-gh release create v1.0.0 --generate-notes
-```
+The Bump Version workflow tags and publishes a GitHub release for every push to `main` that carries a `fix:` or `feat:` commit. Fetch and rebase before pushing, because the `bump:` commit it adds moves `main` on the remote.
 
 
 ## Troubleshooting
